@@ -25,8 +25,8 @@ import warnings
 
 import requests
 from dotenv import load_dotenv
-from langchain.prompts import ChatPromptTemplate
 from langchain_core.messages import BaseMessage
+from langchain_core.prompts import ChatPromptTemplate
 from langchain_google_genai import ChatGoogleGenerativeAI
 from openai import OpenAI
 
