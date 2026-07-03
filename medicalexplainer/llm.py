@@ -1,20 +1,29 @@
 """
-llm - LLM wrapper with dynamic vLLM model support.
+llm - LLM wrapper supporting vLLM and Ollama backends.
 
-Provides a single :class:`Llm` class that talks to a vLLM server through its
-OpenAI-compatible HTTP API (``/v1/chat/completions``).  Any model name not
-present in :data:`API_MODELS` is treated as a model served by vLLM; the name
-must match what the server was launched with (``vllm serve <model>``).
+Provides a single :class:`Llm` class that talks to either:
+
+* **vLLM** (default) through its OpenAI-compatible HTTP API
+  (``/v1/chat/completions``).  The model name must match what the server was
+  launched with (``vllm serve <model>``).
+* **Ollama** through its native HTTP API (``/api/chat``).  Ollama models are
+  auto-pulled if not present locally.
+
+The backend is chosen per :class:`Llm` instance via the ``backend`` argument
+(default ``"vllm"``, or the ``LLM_BACKEND`` env var).
 
 Google API models (Gemini, Gemma) are also supported via explicit
-registration in :data:`API_MODELS`.
+registration in :data:`API_MODELS`; they bypass the backend selection.
 """
 
 import logging
 import math
 import os
+import re
+import subprocess
 import warnings
 
+import requests
 from dotenv import load_dotenv
 from langchain.prompts import ChatPromptTemplate
 from langchain_core.messages import BaseMessage
@@ -27,6 +36,15 @@ from medicalexplainer.paths import LOG_PATH
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 logger = logging.getLogger("llm")
+
+BACKENDS = ("vllm", "ollama")
+
+
+def default_backend() -> str:
+    """Backend used when none is passed explicitly (``LLM_BACKEND`` or vllm)."""
+    b = os.environ.get("LLM_BACKEND", "").strip().lower()
+    return b if b in BACKENDS else "vllm"
+
 
 # ------------------------------------------------------------------
 # Google API model definitions (these require API keys)
@@ -84,15 +102,105 @@ def _vllm_api_key() -> str:
 
 
 # ------------------------------------------------------------------
+# Ollama host resolution + helpers
+# ------------------------------------------------------------------
+
+_OLLAMA_DEFAULT_HOST = "localhost:11434"
+
+
+def _ollama_base_url() -> str:
+    """Return the Ollama base URL, honouring the ``OLLAMA_HOST`` env var.
+
+    The value may or may not include a scheme; we always normalise to
+    ``http://host:port`` (Ollama does not support HTTPS natively).
+    """
+    raw = os.environ.get("OLLAMA_HOST", "").strip()
+    if not raw:
+        raw = _OLLAMA_DEFAULT_HOST
+    for prefix in ("http://", "https://"):
+        if raw.startswith(prefix):
+            raw = raw[len(prefix):]
+    return f"http://{raw}"
+
+
+def is_ollama_available() -> bool:
+    """Check whether the Ollama service is reachable."""
+    try:
+        resp = requests.get(f"{_ollama_base_url()}/api/tags", timeout=5)
+        return resp.status_code == 200
+    except requests.ConnectionError:
+        return False
+
+
+def ollama_model_exists(model_name: str) -> bool:
+    """Check whether *model_name* is already pulled in Ollama."""
+    try:
+        resp = requests.get(f"{_ollama_base_url()}/api/tags", timeout=5)
+        if resp.status_code == 200:
+            for m in resp.json().get("models", []):
+                name = m.get("name", "")
+                if name == model_name or name.startswith(f"{model_name}:"):
+                    return True
+        return False
+    except requests.ConnectionError:
+        return False
+
+
+_ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|\r|\x1b\[[0-9]+[GK]")
+
+
+def _strip_ansi(text: str) -> str:
+    """Remove ANSI escape sequences and carriage returns from *text*."""
+    return _ANSI_ESCAPE.sub("", text).strip()
+
+
+def ollama_pull(model_name: str) -> None:
+    """Pull a model into Ollama (blocking)."""
+    logger.info("Pulling Ollama model '%s' (this may take a while)...", model_name)
+    result = subprocess.run(
+        ["ollama", "pull", model_name],
+        capture_output=True,
+        text=True,
+        check=False,
+        env={**os.environ, "OLLAMA_HOST": _ollama_base_url().removeprefix("http://")},
+    )
+    if result.returncode != 0:
+        clean_err = _strip_ansi(result.stderr + result.stdout)
+        error_line = next(
+            (ln for ln in clean_err.splitlines() if ln.startswith("Error:")),
+            clean_err,
+        )
+        raise RuntimeError(
+            f"Failed to pull Ollama model '{model_name}': {error_line}"
+        )
+    logger.info("Successfully pulled model '%s'", model_name)
+
+
+def ensure_ollama_model(model_name: str) -> None:
+    """Make sure *model_name* is available in Ollama, pulling it if necessary."""
+    host = _ollama_base_url()
+    logger.debug("Using Ollama host: %s", host)
+    if not is_ollama_available():
+        raise RuntimeError(
+            f"Ollama is not reachable at {host}.  "
+            "Start it with 'ollama serve' or 'systemctl start ollama', "
+            "or set OLLAMA_HOST to the correct address."
+        )
+    if not ollama_model_exists(model_name):
+        ollama_pull(model_name)
+
+
+# ------------------------------------------------------------------
 # Main LLM class
 # ------------------------------------------------------------------
 
 
 class Llm:
-    """Unified LLM wrapper for both vLLM and Google API models.
+    """Unified LLM wrapper for vLLM, Ollama, and Google API models.
 
-    Any model name not present in :data:`API_MODELS` is treated as a model
-    served by a vLLM instance reachable at :func:`_vllm_base_url`.
+    Any model name present in :data:`API_MODELS` is a Google API model.
+    Otherwise the *backend* argument selects between ``"vllm"`` (default) and
+    ``"ollama"``.
     """
 
     def __init__(
@@ -101,6 +209,7 @@ class Llm:
         *,
         use_subtasks: bool = False,
         think: bool = True,
+        backend: str | None = None,
     ) -> None:
         configure_logger(name="llm", filepath=LOG_PATH)
         load_dotenv()
@@ -108,13 +217,18 @@ class Llm:
         self.model = model_name
         self.use_subtasks = use_subtasks
         self.is_api_model = model_name in API_MODELS
+        self.backend = "google" if self.is_api_model else (backend or default_backend())
+        if self.backend not in ("google", *BACKENDS):
+            raise ValueError(
+                f"Unknown backend {self.backend!r}; choose one of {BACKENDS}."
+            )
         # think=True → let the model reason (default); False → disable thinking.
-        # Only affects vLLM models whose chat template honours enable_thinking
-        # (e.g. Qwen3).  Ignored by everything else.
         self.think = think
 
         if self.is_api_model:
             self._init_api_model(model_name)
+        elif self.backend == "ollama":
+            self._init_ollama_model(model_name)
         else:
             self._init_vllm_model(model_name)
 
@@ -137,12 +251,16 @@ class Llm:
             kwargs["top_k"] = cfg["top_k"]
 
         self.llm = ChatGoogleGenerativeAI(**kwargs)
+        self.is_reasoning_model = False
         logger.debug("Initialised Google API model: %s", name)
 
     def _init_vllm_model(self, name: str) -> None:
         base_url = _vllm_base_url()
         self.client = OpenAI(base_url=base_url, api_key=_vllm_api_key())
         self._check_served(name, base_url)
+        # vLLM reasoning is a server-side config (--reasoning-parser); the
+        # per-request enable_thinking flag is all we control from here.
+        self.is_reasoning_model = False
         logger.debug(
             "Initialised vLLM model: %s (think=%s, base_url: %s)",
             name, self.think, base_url,
@@ -166,11 +284,42 @@ class Llm:
                 name, served,
             )
 
-    # ---- LLM calling -------------------------------------------------
+    def _init_ollama_model(self, name: str) -> None:
+        ensure_ollama_model(name)
+        base_url = _ollama_base_url()
+        self.is_reasoning_model = self._probe_reasoning(name)
+        if self.is_reasoning_model and not self.think:
+            logger.info(
+                "Model %s: thinking disabled (think=False). "
+                "Responses will be faster but less deliberate.",
+                name,
+            )
+        kind = "reasoning" if self.is_reasoning_model else "standard"
+        logger.debug("Initialised Ollama model: %s (%s, host: %s)", name, kind, base_url)
+
+    def _probe_reasoning(self, model_name: str) -> bool:
+        """Detect whether an Ollama *model_name* declares the thinking capability."""
+        try:
+            resp = requests.post(
+                f"{_ollama_base_url()}/api/show",
+                json={"model": model_name},
+                timeout=10,
+            )
+            resp.raise_for_status()
+            capabilities: list[str] = resp.json().get("capabilities", [])
+            return "thinking" in capabilities
+        except Exception as exc:
+            logger.warning(
+                "Could not query capabilities for %s: %s. Assuming standard model.",
+                model_name, exc,
+            )
+            return False
+
+    # ---- message conversion -----------------------------------------
 
     @staticmethod
     def _to_openai_messages(messages: list[BaseMessage]) -> list[dict]:
-        """Convert LangChain messages to OpenAI chat message dicts."""
+        """Convert LangChain messages to OpenAI/Ollama chat message dicts."""
         role_map = {"system": "system", "ai": "assistant"}
         return [
             {"role": role_map.get(m.type, "user"), "content": m.content}
@@ -189,6 +338,8 @@ class Llm:
             return None
         return {"chat_template_kwargs": {"enable_thinking": False}}
 
+    # ---- LLM calling -------------------------------------------------
+
     def call_llm(self, messages: list[BaseMessage], max_tokens: int = -1) -> str:
         """Invoke the LLM and return the text response.
 
@@ -199,8 +350,11 @@ class Llm:
                 (e.g. subquestions, answers).
         """
         if self.is_api_model:
-            response = self.llm.invoke(messages)
-            return response.content
+            return self.llm.invoke(messages).content
+
+        if self.backend == "ollama":
+            data = self._ollama_post(self._to_openai_messages(messages), num_predict=max_tokens)
+            return data.get("message", {}).get("content", "").strip()
 
         resp = self.client.chat.completions.create(
             model=self.model,
@@ -216,17 +370,34 @@ class Llm:
     ) -> tuple[str, dict[str, float]]:
         """Invoke the LLM and return (text, logprobs_dict).
 
-        For vLLM models, logprobs come from the OpenAI-compatible
-        ``/v1/chat/completions`` response.  For API models logprobs are not
-        available and the dict is empty.
-
-        The logprobs dict maps each token (``"1"``-``"5"``) to its
-        log-probability.  Missing tokens get ``-inf``.
+        vLLM and Ollama both return per-token logprobs (via the OpenAI-compatible
+        response and ``/api/chat`` respectively).  API models return an empty
+        logprobs dict.  The dict maps each token (``"1"``-``"5"``) to its
+        log-probability; missing tokens get ``-inf``.
         """
         if self.is_api_model:
-            text = self.call_llm(messages)
-            return text, {}
+            return self.call_llm(messages), {}
 
+        if self.backend == "ollama":
+            text, logprobs_dict = self._ollama_logprobs(messages)
+        else:
+            text, logprobs_dict = self._vllm_logprobs(messages)
+
+        prob_dict = {
+            k: math.exp(v) if v != float("-inf") else 0.0
+            for k, v in logprobs_dict.items()
+        }
+        logger.debug(
+            "Model %s logprobs: %s, probabilities: %s",
+            self.model, logprobs_dict, prob_dict,
+        )
+        return text, logprobs_dict
+
+    # ---- vLLM path ---------------------------------------------------
+
+    def _vllm_logprobs(
+        self, messages: list[BaseMessage]
+    ) -> tuple[str, dict[str, float]]:
         resp = self.client.chat.completions.create(
             model=self.model,
             messages=self._to_openai_messages(messages),
@@ -254,17 +425,7 @@ class Llm:
                     ],
                 }
             )
-
-        logprobs_dict = self._extract_logprobs(content)
-        prob_dict = {
-            k: math.exp(v) if v != float("-inf") else 0.0
-            for k, v in logprobs_dict.items()
-        }
-        logger.debug(
-            "Model %s logprobs: %s, probabilities: %s",
-            self.model, logprobs_dict, prob_dict,
-        )
-        return text, logprobs_dict
+        return text, self._extract_logprobs(content)
 
     @staticmethod
     def _extract_logprobs(content: list[dict]) -> dict[str, float]:
@@ -277,9 +438,8 @@ class Llm:
         The acuity digit is the *last* token in the list that is a bare digit
         1-5.  For a standard model that emits only the digit this is the single
         token; for a reasoning model that emits a chain ending in the answer it
-        is the final answer digit (scanning from the end skips digits that
-        appear inside the reasoning text).  Its ``top_logprobs`` supply the
-        alternatives for the other acuity levels.
+        is the final answer digit.  Its ``top_logprobs`` supply the alternatives
+        for the other acuity levels.
         """
         logprobs_dict: dict[str, float] = {
             str(i): float("-inf") for i in range(1, 6)
@@ -289,21 +449,84 @@ class Llm:
         if not content:
             return logprobs_dict
 
-        # Last bare-digit token = the answer; fall back to the last token.
         answer = next(
             (t for t in reversed(content) if t.get("token", "").strip() in acuity_tokens),
             content[-1],
         )
-
         chosen = answer.get("token", "").strip()
         if chosen in acuity_tokens:
             logprobs_dict[chosen] = answer.get("logprob", float("-inf"))
-
         for alt in answer.get("top_logprobs", []):
             alt_tok = alt.get("token", "").strip()
             if alt_tok in acuity_tokens:
                 logprobs_dict[alt_tok] = alt.get("logprob", float("-inf"))
+        return logprobs_dict
 
+    # ---- Ollama path -------------------------------------------------
+
+    def _ollama_logprobs(
+        self, messages: list[BaseMessage]
+    ) -> tuple[str, dict[str, float]]:
+        # Reasoning models need full generation (thinking chain or verbose
+        # free-text answer); standard models stop at the single digit token.
+        num_predict = -1 if self.is_reasoning_model else 1
+        data = self._ollama_post(self._to_openai_messages(messages), num_predict=num_predict)
+        text = data.get("message", {}).get("content", "").strip()
+        return text, self._extract_logprobs_ollama(data, reasoning=self.is_reasoning_model)
+
+    def _ollama_post(self, ollama_messages: list[dict], *, num_predict: int) -> dict:
+        """Send a single request to Ollama's ``/api/chat`` and return the JSON."""
+        payload: dict = {
+            "model": self.model,
+            "messages": ollama_messages,
+            "stream": False,
+            "keep_alive": "1h",  # keep model in VRAM for the full evaluation run
+            "options": {
+                "temperature": 0,
+                "num_ctx": 4096,  # patient context is ~500 chars; 4096 is ample
+                "num_predict": num_predict,
+            },
+            "logprobs": True,
+            "top_logprobs": 20,  # 20 to capture all digit alternatives 1-5
+        }
+        if self.is_reasoning_model:
+            payload["think"] = self.think
+        resp = requests.post(f"{_ollama_base_url()}/api/chat", json=payload, timeout=300)
+        resp.raise_for_status()
+        return resp.json()
+
+    @staticmethod
+    def _extract_logprobs_ollama(data: dict, *, reasoning: bool) -> dict[str, float]:
+        """Extract per-acuity-level logprobs from an Ollama ``/api/chat`` response.
+
+        Ollama's ``logprobs`` field is a list of per-token objects.  For
+        reasoning models the acuity digit is the *last* token; for standard
+        models it is the first (and only significant) token.
+        """
+        logprobs_dict: dict[str, float] = {
+            str(i): float("-inf") for i in range(1, 6)
+        }
+        acuity_tokens = set(logprobs_dict.keys())
+
+        token_list: list[dict] = data.get("logprobs", [])
+        if not token_list:
+            # Legacy format: top_logprobs is a list of {token: logprob}
+            legacy = data.get("top_logprobs", [])
+            if legacy:
+                entry = legacy[-1] if reasoning else legacy[0]
+                for token, lp in entry.items():
+                    if token.strip() in acuity_tokens:
+                        logprobs_dict[token.strip()] = lp
+            return logprobs_dict
+
+        answer_obj = token_list[-1] if reasoning else token_list[0]
+        chosen = answer_obj.get("token", "").strip()
+        if chosen in acuity_tokens:
+            logprobs_dict[chosen] = answer_obj.get("logprob", float("-inf"))
+        for alt in answer_obj.get("top_logprobs", []):
+            alt_tok = alt.get("token", "").strip()
+            if alt_tok in acuity_tokens:
+                logprobs_dict[alt_tok] = alt.get("logprob", float("-inf"))
         return logprobs_dict
 
     # ---- Prompt methods ----------------------------------------------

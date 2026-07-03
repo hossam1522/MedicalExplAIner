@@ -8,10 +8,10 @@ MedicalExplAIner feeds patient data from MIMIC-IV-ED (demographics, triage vital
 
 Key features:
 
-- **vLLM model support** -- any model served by a [vLLM](https://docs.vllm.ai) instance can be used without code changes; the model name must match what the server was launched with (`vllm serve <model>`). vLLM is reached through its OpenAI-compatible HTTP API.
-- **Google API models** -- Gemini and Gemma models are also supported.
-- **Reasoning models** -- use `--no-think` to disable the thinking chain for chat templates that support it (e.g. Qwen3), for faster inference.
-- **Logprobs** -- for vLLM models, log-probabilities for each acuity level (1-5) are collected from the OpenAI-compatible `logprobs` response.
+- **Pluggable local backend** -- run models through either [vLLM](https://docs.vllm.ai) (default) or [Ollama](https://ollama.com), selected with `--backend` (or the `LLM_BACKEND` env var). vLLM is reached via its OpenAI-compatible HTTP API; Ollama via its native `/api/chat`.
+- **Google API models** -- Gemini and Gemma models are also supported, independent of the local backend.
+- **Reasoning models** -- use `--no-think` to disable the thinking chain (Ollama: models with the `thinking` capability; vLLM: chat templates that honour `enable_thinking`, e.g. Qwen3).
+- **Logprobs** -- for both local backends, log-probabilities for each acuity level (1-5) are collected.
 - **ESI v4 algorithm** -- the full Emergency Severity Index v4 decision tree is embedded in every prompt, including physiological thresholds and resource-count logic.
 - **Variable selection** -- choose which patient variables to include in the prompt.
 - **Sub-question decomposition** -- optionally break the prediction into sub-questions before making a final determination.
@@ -74,11 +74,15 @@ The complete MIMIC-IV-ED v2.2 dataset (~425,000 ED stays) requires [credentialed
    Create a `.env` file in the project root:
    ```bash
    GOOGLE_API_KEY=your_api_key_here       # only needed for Google API models
+   LLM_BACKEND=vllm                       # optional; "vllm" (default) or "ollama"
    VLLM_BASE_URL=http://localhost:8000/v1 # optional; defaults to this
    VLLM_API_KEY=EMPTY                     # optional; only if vLLM was started with --api-key
+   OLLAMA_HOST=localhost:11434            # optional; defaults to this
    ```
 
-5. **Start a vLLM server** (if using vLLM models)
+5. **Start your local backend** (skip if using only Google API models)
+
+   **vLLM** (default):
    ```bash
    vllm serve Qwen/Qwen2.5-0.5B-Instruct --port 8000
    # or: make vllm-serve MODEL=Qwen/Qwen2.5-0.5B-Instruct
@@ -86,6 +90,12 @@ The complete MIMIC-IV-ED v2.2 dataset (~425,000 ED stays) requires [credentialed
    vLLM downloads the model from Hugging Face on first launch and serves an
    OpenAI-compatible API at `http://localhost:8000/v1`. The `--models` value
    you pass to the tool must match the served model name.
+
+   **Ollama** (`--backend ollama`):
+   ```bash
+   ollama serve
+   ```
+   Models are auto-pulled on first use, so `--models llama3.1` just works.
 
 ## Usage
 
@@ -121,7 +131,8 @@ python -m medicalexplainer --models <model1> [model2 ...] [options]
 
 | Parameter | Type | Required | Description | Default |
 |-----------|------|----------|-------------|---------|
-| `--models` | list | Yes | Model names (must match the vLLM served model) | -- |
+| `--models` | list | Yes | Model names (vLLM: served model; Ollama: auto-pulled) | -- |
+| `--backend` | choice | No | Local backend: `vllm` or `ollama` | `vllm` |
 | `--subtasks` | flag | No | Decompose into sub-questions before predicting | Off |
 | `--no-think` | flag | No | Disable thinking chain on reasoning models (faster) | Off |
 | `--limit` | int | No | Max number of patient records to evaluate | All |
@@ -172,6 +183,18 @@ python -m medicalexplainer --models Qwen/Qwen3-0.6B --no-think
 python -m medicalexplainer --models gemini-2.0-flash
 ```
 
+## Backend selection
+
+Non-API models run through **vLLM** by default. Switch per-run with `--backend`
+or globally with the `LLM_BACKEND` env var:
+
+```bash
+python -m medicalexplainer --models llama3.1 --backend ollama
+export LLM_BACKEND=ollama   # applies to all subsequent runs
+```
+
+Google API models (`gemini-*`, `gemma-*`) ignore this setting.
+
 ## vLLM configuration
 
 ### Custom endpoint (`VLLM_BASE_URL`)
@@ -206,6 +229,29 @@ python -m medicalexplainer --models Qwen/Qwen3-0.6B
 
 # Without thinking (faster)
 python -m medicalexplainer --models Qwen/Qwen3-0.6B --no-think
+```
+
+## Ollama configuration
+
+Select the Ollama backend with `--backend ollama`.
+
+### Custom host (`OLLAMA_HOST`)
+
+Defaults to `localhost:11434`. For a remote instance:
+
+```bash
+export OLLAMA_HOST=gpu-server:11434   # scheme optional; normalised to http://
+```
+
+### Reasoning models (`--no-think`)
+
+Reasoning models (e.g. DeepSeek-R1, QwQ) are detected automatically by querying
+Ollama's `/api/show` endpoint for the `thinking` capability. `--no-think`
+disables the reasoning chain for faster inference.
+
+```bash
+python -m medicalexplainer --models deepseek-r1:8b --backend ollama            # thinking
+python -m medicalexplainer --models deepseek-r1:8b --backend ollama --no-think # faster
 ```
 
 ## Results
@@ -249,6 +295,15 @@ vllm serve <hf-model-id> --port 8000
 python -m medicalexplainer --models <hf-model-id>
 ```
 
+### Ollama models
+
+No code changes needed. With `ollama serve` running, pass the model name; it is
+auto-pulled if not present locally:
+
+```bash
+python -m medicalexplainer --models any-ollama-model --backend ollama
+```
+
 ### Google API models
 
 Google API models are defined in `medicalexplainer/llm.py` in the `API_MODELS` dictionary. To add a new one:
@@ -276,7 +331,7 @@ MedicalExplAIner/
 │   ├── __main__.py           # CLI entry point
 │   ├── dataset.py            # CSV loading, merging, aggregation
 │   ├── evaluator.py          # Evaluation pipeline, CSV output
-│   ├── llm.py                # LLM wrapper (vLLM + Google API)
+│   ├── llm.py                # LLM wrapper (vLLM / Ollama + Google API)
 │   ├── logger.py             # Logging configuration
 │   └── paths.py              # Centralised path constants
 ├── tests/

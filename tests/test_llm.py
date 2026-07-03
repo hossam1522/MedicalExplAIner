@@ -6,7 +6,15 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from medicalexplainer.llm import API_MODELS, Llm, _vllm_base_url, _vllm_api_key
+from medicalexplainer.llm import (
+    API_MODELS,
+    Llm,
+    _ollama_base_url,
+    _strip_ansi,
+    _vllm_api_key,
+    _vllm_base_url,
+    default_backend,
+)
 
 
 # ---------------------------------------------------------------------------
@@ -79,6 +87,90 @@ def test_vllm_api_key_default(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_vllm_api_key_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("VLLM_API_KEY", "secret")
     assert _vllm_api_key() == "secret"
+
+
+# ---------------------------------------------------------------------------
+# backend selection
+# ---------------------------------------------------------------------------
+
+
+def test_default_backend_is_vllm(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("LLM_BACKEND", raising=False)
+    assert default_backend() == "vllm"
+
+
+def test_default_backend_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LLM_BACKEND", "ollama")
+    assert default_backend() == "ollama"
+
+
+def test_default_backend_invalid_falls_back(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LLM_BACKEND", "nonsense")
+    assert default_backend() == "vllm"
+
+
+def test_unknown_backend_raises() -> None:
+    with patch("medicalexplainer.llm.load_dotenv"):
+        with pytest.raises(ValueError):
+            Llm("some-model", backend="tensorrt")
+
+
+# ---------------------------------------------------------------------------
+# _ollama_base_url + _strip_ansi
+# ---------------------------------------------------------------------------
+
+
+def test_ollama_base_url_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("OLLAMA_HOST", raising=False)
+    assert _ollama_base_url() == "http://localhost:11434"
+
+
+def test_ollama_base_url_no_scheme(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("OLLAMA_HOST", "0.0.0.0:11436")
+    assert _ollama_base_url() == "http://0.0.0.0:11436"
+
+
+def test_ollama_base_url_with_https(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("OLLAMA_HOST", "https://myhost:11434")
+    assert _ollama_base_url() == "http://myhost:11434"
+
+
+def test_strip_ansi_removes_color_codes() -> None:
+    assert _strip_ansi("\x1b[31mError\x1b[0m") == "Error"
+
+
+def test_strip_ansi_plain_text_unchanged() -> None:
+    assert _strip_ansi("hello world") == "hello world"
+
+
+# ---------------------------------------------------------------------------
+# Llm._extract_logprobs_ollama (native /api/chat format)
+# ---------------------------------------------------------------------------
+
+
+def test_extract_logprobs_ollama_standard_reads_first_token() -> None:
+    data = {
+        "logprobs": [
+            _make_token_entry("3", -0.1, {"3": -0.1, "2": -1.5, "4": -2.0}),
+            _make_token_entry("X", -9.9, {}),  # second token — must be ignored
+        ]
+    }
+    result = Llm._extract_logprobs_ollama(data, reasoning=False)
+    assert result["3"] == pytest.approx(-0.1)
+    assert result["2"] == pytest.approx(-1.5)
+    assert result["1"] == float("-inf")
+
+
+def test_extract_logprobs_ollama_reasoning_reads_last_token() -> None:
+    data = {
+        "logprobs": [
+            _make_token_entry("think", -0.01, {}),
+            _make_token_entry("2", -0.05, {"2": -0.05, "1": -3.0}),
+        ]
+    }
+    result = Llm._extract_logprobs_ollama(data, reasoning=True)
+    assert result["2"] == pytest.approx(-0.05)
+    assert result["1"] == pytest.approx(-3.0)
 
 
 # ---------------------------------------------------------------------------
@@ -236,6 +328,28 @@ def test_call_llm_forwards_max_tokens() -> None:
 
     kwargs = create.call_args.kwargs
     assert kwargs["max_tokens"] == 128
+
+
+def test_ollama_backend_routes_to_api_chat() -> None:
+    """backend='ollama' should call Ollama's /api/chat, not the OpenAI client."""
+    from langchain_core.messages import HumanMessage
+
+    with patch("medicalexplainer.llm.load_dotenv"), patch(
+        "medicalexplainer.llm.ensure_ollama_model"
+    ), patch.object(Llm, "_probe_reasoning", return_value=False), patch(
+        "medicalexplainer.llm.requests.post"
+    ) as mock_post:
+        resp = MagicMock()
+        resp.json.return_value = {"message": {"content": "4"}}
+        resp.raise_for_status.return_value = None
+        mock_post.return_value = resp
+
+        llm = Llm("llama3.1", backend="ollama")
+        out = llm.call_llm([HumanMessage(content="hi")], max_tokens=1)
+
+        assert out == "4"
+        assert mock_post.call_args.args[0].endswith("/api/chat")
+        assert mock_post.call_args.kwargs["json"]["options"]["num_predict"] == 1
 
 
 def test_call_llm_unlimited_max_tokens_is_none() -> None:

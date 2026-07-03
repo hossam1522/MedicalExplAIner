@@ -85,11 +85,12 @@ class Evaluator:
         use_subtasks: bool = False,
         limit: int | None = None,
         think: bool = True,
+        backend: str | None = None,
     ) -> Path:
         """Run the evaluation pipeline and write results to a CSV.
 
         Args:
-            models: Model names to evaluate (vLLM or API).
+            models: Model names to evaluate (vLLM, Ollama, or API).
             dataset: A loaded :class:`Dataset` instance.
             use_subtasks: Whether to decompose into sub-questions first.
             limit: Cap the number of patient records to evaluate.
@@ -97,6 +98,8 @@ class Evaluator:
                 Set to ``False`` to skip the thinking chain and get faster
                 (but potentially less accurate) responses.  Has no effect
                 on standard models or API models.
+            backend: Inference backend for non-API models ("vllm" or
+                "ollama"); ``None`` uses the default (vllm / LLM_BACKEND).
 
         Returns:
             Path to the generated results CSV file.
@@ -160,7 +163,7 @@ class Evaluator:
                     # Update spinner label to show current model
                     progress.update(overall_task, model=model_name)
 
-                    llm = self._init_model_with_retry(model_name, use_subtasks, think)
+                    llm = self._init_model_with_retry(model_name, use_subtasks, think, backend)
                     if llm is None:
                         logger.error(
                             "Could not initialise model %s, skipping.", model_name
@@ -242,12 +245,12 @@ class Evaluator:
 
     @staticmethod
     def _init_model_with_retry(
-        model_name: str, use_subtasks: bool, think: bool
+        model_name: str, use_subtasks: bool, think: bool, backend: str | None = None
     ) -> Llm | None:
         """Try to initialise a model, retrying on transient failures."""
         for attempt in range(1, MAX_RETRIES + 1):
             try:
-                return Llm(model_name, use_subtasks=use_subtasks, think=think)
+                return Llm(model_name, use_subtasks=use_subtasks, think=think, backend=backend)
             except Exception as exc:
                 logger.warning(
                     "Model init attempt %d/%d for '%s' failed: %s",

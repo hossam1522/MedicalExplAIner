@@ -74,6 +74,17 @@ def main() -> None:
     )
 
     parser.add_argument(
+        "--backend",
+        type=str,
+        choices=["vllm", "ollama"],
+        default=None,
+        help=(
+            "Inference backend for non-API models (default: vllm, or the "
+            "LLM_BACKEND env var). Ignored for Google API models."
+        ),
+    )
+
+    parser.add_argument(
         "--no-think",
         action="store_true",
         help=(
@@ -104,6 +115,7 @@ def main() -> None:
         logger.info("Limiting evaluation to %d records", args.limit)
     think = not args.no_think
     logger.info("Thinking enabled: %s", think)
+    logger.info("Backend: %s", args.backend or "default (vllm / LLM_BACKEND)")
 
     try:
         dataset = Dataset(
@@ -126,6 +138,7 @@ def main() -> None:
             use_subtasks=args.subtasks,
             limit=args.limit,
             think=think,
+            backend=args.backend,
         )
         logger.info("Evaluation complete! Results: %s", output_path)
     except Exception as exc:
