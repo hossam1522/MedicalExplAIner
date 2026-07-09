@@ -85,6 +85,16 @@ def main() -> None:
     )
 
     parser.add_argument(
+        "--concurrency",
+        type=int,
+        default=1,
+        help=(
+            "Number of records to evaluate in parallel per model (fans out to "
+            "the vLLM server so it can batch). Default 1 (sequential)."
+        ),
+    )
+
+    parser.add_argument(
         "--no-think",
         action="store_true",
         help=(
@@ -139,6 +149,7 @@ def main() -> None:
             limit=args.limit,
             think=think,
             backend=args.backend,
+            concurrency=args.concurrency,
         )
         logger.info("Evaluation complete! Results: %s", output_path)
     except Exception as exc:

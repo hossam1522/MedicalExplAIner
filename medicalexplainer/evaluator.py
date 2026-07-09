@@ -14,6 +14,7 @@ import json
 import logging
 import math
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -86,6 +87,7 @@ class Evaluator:
         limit: int | None = None,
         think: bool = True,
         backend: str | None = None,
+        concurrency: int = 1,
     ) -> Path:
         """Run the evaluation pipeline and write results to a CSV.
 
@@ -172,31 +174,39 @@ class Evaluator:
                         progress.advance(overall_task, n_records)
                         continue
 
-                    for idx, record in enumerate(records):
-                        context = dataset.build_context(record)
+                    progress.update(
+                        overall_task,
+                        model=(
+                            f"{model_name}  "
+                            f"[dim](model {model_idx + 1}/{n_models})[/dim]"
+                        ),
+                    )
 
-                        # Describe what is happening in the progress bar description
-                        progress.update(
-                            overall_task,
-                            model=(
-                                f"{model_name}  "
-                                f"[dim](model {model_idx + 1}/{n_models})[/dim]"
-                            ),
-                        )
-
-                        row = self._evaluate_single(
+                    # Records are independent; fan out to the vLLM server so it
+                    # can batch. concurrency=1 preserves the old sequential path.
+                    def _work(item: tuple[int, dict]) -> dict:
+                        idx, record = item
+                        return self._evaluate_single(
                             llm=llm,
                             model_name=model_name,
                             record=record,
-                            context=context,
+                            context=dataset.build_context(record),
                             use_subtasks=use_subtasks,
                             idx=idx,
                             total=n_records,
                         )
-                        writer.writerow(row)
-                        csvfile.flush()
 
-                        progress.advance(overall_task, 1)
+                    if concurrency <= 1:
+                        for item in enumerate(records):
+                            writer.writerow(_work(item))
+                            csvfile.flush()
+                            progress.advance(overall_task, 1)
+                    else:
+                        with ThreadPoolExecutor(max_workers=concurrency) as pool:
+                            for row in pool.map(_work, enumerate(records)):
+                                writer.writerow(row)
+                                csvfile.flush()
+                                progress.advance(overall_task, 1)
 
         logger.info("Results written to %s", output_path)
         self._print_summary(output_path)

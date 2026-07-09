@@ -246,15 +246,19 @@ class Dataset:
         """
         lines: list[str] = []
 
+        # Missing values (MNAR) are shown explicitly as "Not recorded" rather
+        # than omitted, so the model's robustness to absent data can be assessed
+        # (matches the methodology: missing → explicit placeholder).
+        MISSING = "Not recorded"
+
         # Demographics (edstays)
         demo_vars = [v for v in self.variables if v in VARIABLE_GROUPS["edstays"]]
         if demo_vars:
             lines.append("Demographics:")
             for var in demo_vars:
                 val = record.get(var)
-                if val is not None:
-                    label = var.replace("_", " ").title()
-                    lines.append(f"  {label}: {val}")
+                label = var.replace("_", " ").title()
+                lines.append(f"  {label}: {MISSING if val is None else val}")
 
         # Triage vitals
         triage_vars = [v for v in self.variables if v in VARIABLE_GROUPS["triage"]]
@@ -262,9 +266,8 @@ class Dataset:
             lines.append("Triage information:")
             for var in triage_vars:
                 val = record.get(var)
-                if val is not None:
-                    label = var.replace("_", " ").title()
-                    lines.append(f"  {label}: {val}")
+                label = var.replace("_", " ").title()
+                lines.append(f"  {label}: {MISSING if val is None else val}")
 
         # Aggregated ED vital signs
         vs_vars = [v for v in self.variables if v in VARIABLE_GROUPS["vitalsign"]]
@@ -272,9 +275,8 @@ class Dataset:
             lines.append("ED vital signs (median of measurements during stay):")
             for var in vs_vars:
                 val = record.get(var)
-                if val is not None:
-                    label = var.replace("vs_", "").replace("_", " ").title()
-                    lines.append(f"  {label}: {val}")
+                label = var.replace("vs_", "").replace("_", " ").title()
+                lines.append(f"  {label}: {MISSING if val is None else val}")
 
         # Diagnoses
         if "diagnoses" in self.variables:
