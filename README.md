@@ -349,6 +349,41 @@ MedicalExplAIner/
 make test
 ```
 
+## Reproducing the TFM experiments
+
+The `scripts/` directory contains the full experimental pipeline used in the
+Master's thesis (all inference is local; the server orchestration scripts serve
+each model via the official vLLM Docker image and drive the evaluation).
+
+| Script | Purpose |
+|--------|---------|
+| `make_sample.py <full_ed_dir> <out> [n_per_class]` | Build the **stratified-by-ESI** evaluation sample (balanced across the 5 acuity levels). |
+| `make_natural.py <full_ed_dir> <out> [n]` | Build a **natural-prevalence** (unstratified) sample. |
+| `run_all.sh` | Serve each model and run both strategies (direct + subtasks) on the balanced sample. |
+| `run_big.sh` | Same for the large int4-AWQ models (single-GPU, vision disabled). |
+| `run_natural.sh` | Top models on the natural-prevalence sample. |
+| `run_ablation.sh` | Direct prediction **without the chief complaint** (variable ablation). |
+| `analyze.py <results_dir> <sample_meta.csv> <out>` | Per-class / macro P-R-F1, quadratic weighted kappa (QWK), softmax confidence, DPR/EOR fairness, confusion-matrix and comparison figures. |
+| `threshold_sweep.py <results_dir> <sample_meta.csv> <out>` | Asymmetric-cost ESI-1 safety override: sweep `tau` over P(ESI=1) and record its effect on ESI-1 recall, QWK and macro-F1. |
+
+Typical flow:
+
+```bash
+# 1. Build the balanced evaluation sample from the full MIMIC-IV-ED tables
+python scripts/make_sample.py /path/to/mimic-iv-ed-2.2 data_sample 300
+
+# 2. (On the GPU server) serve models + evaluate — see scripts/run_all.sh / run_big.sh
+bash scripts/run_all.sh
+
+# 3. Analyse the collected result CSVs
+python scripts/analyze.py results data_sample/sample_meta.csv results/analysis
+python scripts/threshold_sweep.py results data_sample/sample_meta.csv results/mitigation
+```
+
+Prediction is taken as the **argmax of the per-class log-probabilities**
+(methodology-aligned and robust to reasoning models' verbose output), and
+P(ESI=v) is the softmax over the acuity tokens {1,…,5}.
+
 ## Citation
 
 When using MIMIC-IV-ED data, please cite:
