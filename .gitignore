@@ -175,3 +175,13 @@ cython_debug/
 # PyPI configuration file
 .pypirc
 data_sample/
+
+# MIMIC-derived data and experiment outputs — restricted-access / not for public repo
+data_natural/
+results_final/
+results_natural/
+results_server/
+results_ablation/
+results_thinking*/
+server_backup/
+contexto.txt
