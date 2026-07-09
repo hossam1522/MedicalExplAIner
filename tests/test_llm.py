@@ -262,9 +262,9 @@ def test_llm_is_api_model_flag() -> None:
     assert llm.is_api_model is True
 
 
-def test_extra_body_none_when_thinking() -> None:
+def test_extra_body_enables_thinking_when_on() -> None:
     llm = _make_llm_no_server(think=True)
-    assert llm._extra_body() is None
+    assert llm._extra_body() == {"chat_template_kwargs": {"enable_thinking": True}}
 
 
 def test_extra_body_disables_thinking_when_off() -> None:

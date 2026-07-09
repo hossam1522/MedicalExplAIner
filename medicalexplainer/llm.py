@@ -326,17 +326,16 @@ class Llm:
             for m in messages
         ]
 
-    def _extra_body(self) -> dict | None:
+    def _extra_body(self) -> dict:
         """vLLM-specific request extras.
 
-        Only emitted when thinking is explicitly disabled, so the default path
-        (think=True / standard models) sends a vanilla OpenAI request that any
-        server accepts.  ``enable_thinking`` is honoured by reasoning chat
-        templates (Qwen3) and ignored otherwise.
+        The ``enable_thinking`` flag is sent explicitly (True or False) so that
+        the reasoning chain is toggled deterministically on hybrid-thinking chat
+        templates (Qwen3, Gemma 4). Sending it in both directions is required for
+        a controlled thinking-on/off ablation on the same model; templates that
+        do not recognise the kwarg simply ignore it.
         """
-        if self.think:
-            return None
-        return {"chat_template_kwargs": {"enable_thinking": False}}
+        return {"chat_template_kwargs": {"enable_thinking": self.think}}
 
     # ---- LLM calling -------------------------------------------------
 

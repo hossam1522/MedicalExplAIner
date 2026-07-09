@@ -103,13 +103,13 @@ def _rate(df, truth_pos: bool):
 
 
 def _eor(df, group_col, g1, g0) -> float:
-    """Equalized Odds Ratio: min(TPR ratio) * min(FPR ratio) across groups."""
+    """Equalized Odds Ratio: min(TPR ratio, FPR ratio) across groups (Fairlearn convention)."""
     d1, d0 = df[df[group_col] == g1], df[df[group_col] == g0]
     tpr1, tpr0 = _rate(d1, True), _rate(d0, True)
     fpr1, fpr0 = _rate(d1, False), _rate(d0, False)
     tpr_r = min(_ratio(tpr1, tpr0), _ratio(tpr0, tpr1)) if tpr0 and tpr1 else float("nan")
     fpr_r = min(_ratio(fpr1, fpr0), _ratio(fpr0, fpr1)) if fpr0 and fpr1 else float("nan")
-    return tpr_r * fpr_r
+    return min(tpr_r, fpr_r)
 
 
 def main() -> None:
