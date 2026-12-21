@@ -11,8 +11,15 @@ Public API:
     Llm        - Unified LLM wrapper (vLLM / Ollama + Google API).
 """
 
-from medicalexplainer.dataset import Dataset
-from medicalexplainer.evaluator import Evaluator
-from medicalexplainer.llm import Llm
+from importlib import import_module
 
 __all__ = ["Dataset", "Evaluator", "Llm"]
+
+
+def __getattr__(name: str):
+    """Keep offline statistics independent of the inference stack."""
+    if name not in __all__:
+        raise AttributeError(name)
+    cls = getattr(import_module(f".{name.lower()}", __name__), name)
+    globals()[name] = cls
+    return cls

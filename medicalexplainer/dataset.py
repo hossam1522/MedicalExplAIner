@@ -285,3 +285,62 @@ class Dataset:
                 lines.append(f"Diagnosis codes: {diag}")
 
         return "\n".join(lines)
+
+
+def temporal_split(stays: pd.DataFrame, test_year: int) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Split by recorded intime year. Drop returning calibration subjects from test.
+
+    Deidentified MIMIC years alone do not establish calendar time across subjects.
+    """
+    dates = pd.to_datetime(stays["intime"], errors="raise")
+    if dates.isna().any():
+        raise ValueError("Missing intime")
+    return _chronological_parts(stays, dates.dt.year < test_year, dates.dt.year >= test_year)
+
+
+def _chronological_parts(stays, older, newer):
+    if stays["subject_id"].isna().any():
+        raise ValueError("Missing subject_id")
+    cal = stays.loc[older]
+    test = stays.loc[newer & ~stays.subject_id.isin(cal.subject_id)]
+    if cal.empty or test.empty:
+        raise ValueError("Empty partition after time and subject exclusions")
+    return cal.copy(), test.copy()
+
+
+def anchored_split(stays: pd.DataFrame, test_year: int) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Approximate MIMIC calendar years, excluding periods straddling test_year."""
+    year = pd.to_datetime(stays["intime"], errors="raise").dt.year
+    offset = year - pd.to_numeric(stays["anchor_year"], errors="raise")
+    bounds = stays["anchor_year_group"].str.extract(r"^(\d{4})\s*-\s*(\d{4})$").astype(float)
+    if offset.isna().any() or bounds.isna().any().any() or (bounds[0] > bounds[1]).any():
+        raise ValueError("Missing or invalid anchor years or intime")
+    return _chronological_parts(stays, bounds[1] + offset < test_year,
+                                bounds[0] + offset >= test_year)
+
+
+def pilot_split(stays: pd.DataFrame, seed: int = 42) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """PILOT_ONLY. Split each ESI class in half without separating patients.
+
+    Designed for the demo with few repeats. Allocate multi-visit patients first,
+    then fill each ESI quota with single visits. Fail if quotas cannot be met.
+    """
+    if stays.empty or stays.subject_id.isna().any() or not stays.acuity.isin(range(1, 6)).all():
+        raise ValueError("Missing patient or invalid ESI")
+    if stays.stay_id.duplicated().any() or stays.stay_id.isna().any():
+        raise ValueError("Expected one row per stay")
+    shuffled = stays.sort_values("stay_id").sample(frac=1, random_state=seed)
+    repeated = shuffled.subject_id.duplicated(keep=False)
+    multi = shuffled.loc[repeated, "subject_id"].unique()
+    chosen = set(multi[:len(multi) // 2])
+    for _, group in shuffled.groupby("acuity"):
+        singles = group.loc[~group.subject_id.isin(multi), "subject_id"]
+        needed = len(group) // 2 - group.subject_id.isin(chosen).sum()
+        if not 0 <= needed <= len(singles):
+            raise ValueError("Cannot fill PILOT_ONLY quotas with single visits")
+        chosen.update(singles.iloc[:needed])
+    is_cal = stays.subject_id.isin(chosen)
+    if not is_cal.any() or is_cal.all():
+        raise ValueError("Empty pilot partition")
+    return tuple(part.assign(protocol="PILOT_ONLY")
+                 for part in (stays.loc[is_cal], stays.loc[~is_cal]))
