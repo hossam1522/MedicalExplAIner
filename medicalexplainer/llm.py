@@ -382,6 +382,8 @@ class Llm:
             data = self._ollama_post(self._to_openai_messages(messages), num_predict=max_tokens)
             return data.get("message", {}).get("content", "").strip()
 
+        if _vllm_prefill_suffix():
+            return self._vllm_prefill_text(messages, max_tokens)
         resp = self.client.chat.completions.create(
             model=self.model,
             messages=self._to_openai_messages(messages),
@@ -390,6 +392,38 @@ class Llm:
             extra_body=self._extra_body(),
         )
         return (resp.choices[0].message.content or "").strip()
+
+    def _vllm_prefill_prompt(self, messages: list[BaseMessage]) -> str:
+        """Render the local chat template and append the answer-channel prefill.
+
+        Without this suffix, channel-header templates (e.g. Muse Glimmer)
+        start free-text generation inside the reasoning channel, echoing the
+        prompt and eventually hitting the token cap before answering.
+        """
+        tok_dir = os.environ.get("VLLM_TOKENIZER_DIR", "").strip()
+        if not tok_dir:
+            raise RuntimeError(
+                "VLLM_PREFILL_SUFFIX is set but VLLM_TOKENIZER_DIR is missing; "
+                "point it at the local HF snapshot containing the tokenizer."
+            )
+        tokenizer = _load_hf_tokenizer(tok_dir)
+        return tokenizer.apply_chat_template(
+            self._to_openai_messages(messages),
+            tokenize=False,
+            add_generation_prompt=False,
+        ) + _vllm_prefill_suffix()
+
+    def _vllm_prefill_text(
+        self, messages: list[BaseMessage], max_tokens: int = -1
+    ) -> str:
+        """Free-text completion through the same answer-channel prefill path."""
+        resp = self.client.completions.create(
+            model=self.model,
+            prompt=self._vllm_prefill_prompt(messages),
+            temperature=0,
+            max_tokens=None if max_tokens < 0 else max_tokens,
+        )
+        return (resp.choices[0].text or "").strip()
 
     def call_llm_with_logprobs(
         self, messages: list[BaseMessage]
@@ -465,18 +499,7 @@ class Llm:
         ``/v1/completions`` so the first generated token is the acuity digit.
         Logprobs come from that exact token (``logprobs=20``).
         """
-        tok_dir = os.environ.get("VLLM_TOKENIZER_DIR", "").strip()
-        if not tok_dir:
-            raise RuntimeError(
-                "VLLM_PREFILL_SUFFIX is set but VLLM_TOKENIZER_DIR is missing; "
-                "point it at the local HF snapshot containing the tokenizer."
-            )
-        tokenizer = _load_hf_tokenizer(tok_dir)
-        prompt = tokenizer.apply_chat_template(
-            self._to_openai_messages(messages),
-            tokenize=False,
-            add_generation_prompt=False,
-        ) + _vllm_prefill_suffix()
+        prompt = self._vllm_prefill_prompt(messages)
         resp = self.client.completions.create(
             model=self.model,
             prompt=prompt,

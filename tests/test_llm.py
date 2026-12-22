@@ -465,6 +465,33 @@ def test_vllm_prefill_uses_completions_endpoint(
     assert not llm.client.chat.completions.create.called
 
 
+def test_call_llm_prefill_uses_completions_endpoint(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Free text must use the same answer-channel prefill as digit logprobs."""
+    from langchain_core.messages import HumanMessage
+
+    llm = _make_vllm_llm()
+    monkeypatch.setenv("VLLM_PREFILL_SUFFIX", "<|start|>assistant to=user<|message|>")
+    monkeypatch.setenv("VLLM_TOKENIZER_DIR", "/tmp/fake-tokenizer")
+    tok = MagicMock()
+    tok.apply_chat_template.return_value = "RENDERED"
+    monkeypatch.setattr(
+        "medicalexplainer.llm._load_hf_tokenizer", lambda path: tok
+    )
+    llm.client.completions.create.return_value = MagicMock(
+        choices=[MagicMock(text="  a focused question?  ")]
+    )
+
+    out = llm.call_llm([HumanMessage(content="hi")], max_tokens=128)
+
+    kwargs = llm.client.completions.create.call_args.kwargs
+    assert kwargs["prompt"] == "RENDERED<|start|>assistant to=user<|message|>"
+    assert kwargs["max_tokens"] == 128
+    assert out == "a focused question?"
+    assert not llm.client.chat.completions.create.called
+
+
 def test_vllm_prefill_requires_tokenizer_dir(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
