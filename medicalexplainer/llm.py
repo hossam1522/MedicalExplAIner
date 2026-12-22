@@ -401,7 +401,7 @@ class Llm:
             model=self.model,
             messages=self._to_openai_messages(messages),
             temperature=0,
-            max_tokens=None,  # let the digit (or reasoning chain) complete
+            max_tokens=2,  # digit + EOS; reasoning chains made parse/extraction diverge
             logprobs=True,
             top_logprobs=20,  # 20 captures all of 1-5 as alternatives
             extra_body=self._extra_body(),
@@ -448,10 +448,7 @@ class Llm:
         if not content:
             return logprobs_dict
 
-        answer = next(
-            (t for t in reversed(content) if t.get("token", "").strip() in acuity_tokens),
-            content[-1],
-        )
+        answer = content[0]  # digit-forced: first generated token is the prediction
         chosen = answer.get("token", "").strip()
         if chosen in acuity_tokens:
             logprobs_dict[chosen] = answer.get("logprob", float("-inf"))
@@ -565,15 +562,12 @@ STEP 3 — ESI 3, 4, or 5 (Stable): How many DISTINCT resource categories will t
             (predicted_acuity, logprobs_dict) where predicted_acuity is a
             string "1"-"5" and logprobs_dict maps "1"-"5" to log-probabilities.
         """
-        template = """You are a board-certified emergency medicine physician performing triage.
+        template = """You are a board-certified emergency medicine physician performing triage applying the ESI v4 algorithm. Do NOT reason or explain. Output exactly one digit (1, 2, 3, 4 or 5) and nothing else.
 
 {esi_algorithm}
 
 Patient information:
-{{context}}
-
-Following the ESI v4 algorithm above, what is the triage acuity level for this patient?
-Respond with ONLY a single digit: 1, 2, 3, 4, or 5.""".format(
+{{context}}""".format(
             esi_algorithm=self._ESI_ALGORITHM
         )
 
@@ -581,7 +575,8 @@ Respond with ONLY a single digit: 1, 2, 3, 4, or 5.""".format(
         messages = prompt.format_messages(context=context)
 
         text, logprobs = self.call_llm_with_logprobs(messages)
-        return text.strip(), logprobs
+        best = max(logprobs, key=logprobs.get) if logprobs else text.strip()
+        return (best if best in {"1", "2", "3", "4", "5"} else text.strip()), logprobs
 
     def get_subquestions(self, context: str) -> list[str]:
         """Generate sub-questions to gather information before predicting acuity.
@@ -674,4 +669,5 @@ Respond with ONLY a single digit: 1, 2, 3, 4, or 5.""".format(
         messages = prompt.format_messages(context=context, qa_pairs=qa_pairs)
 
         text, logprobs = self.call_llm_with_logprobs(messages)
-        return text.strip(), logprobs
+        best = max(logprobs, key=logprobs.get) if logprobs else text.strip()
+        return (best if best in {"1", "2", "3", "4", "5"} else text.strip()), logprobs

@@ -200,13 +200,15 @@ def test_extract_logprobs_single_digit_token() -> None:
     assert result["5"] == float("-inf")
 
 
-def test_extract_logprobs_reads_last_digit_token() -> None:
-    """With a reasoning chain, the LAST bare-digit token is the answer."""
+def test_extract_logprobs_first_token_is_answer() -> None:
+    """Digit-forced decoding: the FIRST generated token is the answer.
+
+    Regression: reading the last bare-digit token of a reasoning chain made
+    predicted_acuity (first digit of text) and logprobs diverge (16% match).
+    """
     content = [
-        _make_token_entry("Step", -0.01, {}),
-        _make_token_entry("1", -0.01, {}),      # digit inside the reasoning — ignored
-        _make_token_entry(" so", -0.01, {}),
-        _make_token_entry("2", -0.05, {"2": -0.05, "1": -3.0, "3": -2.0}),  # answer
+        _make_token_entry("2", -0.05, {"2": -0.05, "1": -3.0, "3": -2.0}),
+        _make_token_entry("<turn|>", -0.0, {}),
     ]
     result = Llm._extract_logprobs(content)
     assert result["2"] == pytest.approx(-0.05)
