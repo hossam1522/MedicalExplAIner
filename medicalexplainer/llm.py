@@ -46,6 +46,33 @@ def default_backend() -> str:
     return b if b in BACKENDS else "vllm"
 
 
+def _vllm_prefill_suffix() -> str:
+    """Answer-channel prefill appended after the rendered chat template.
+
+    ChatML-style reasoning templates (e.g. Muse Glimmer) generate channel
+    header tokens before any content; a plain chat call with ``max_tokens=2``
+    then never reaches the digit token and all digit logprobs collapse to
+    ``-inf``.  Set ``VLLM_PREFILL_SUFFIX`` to the template's answer-channel
+    header (e.g. ``<|start|>assistant to=user<|message|>``) so the digit is
+    the first generated token again.
+    """
+    return os.environ.get("VLLM_PREFILL_SUFFIX", "")
+
+
+_TOKENIZER_CACHE: dict[str, object] = {}
+
+
+def _load_hf_tokenizer(path: str):
+    """Load and cache a HuggingFace tokenizer from a local snapshot dir."""
+    if path not in _TOKENIZER_CACHE:
+        from transformers import AutoTokenizer
+
+        _TOKENIZER_CACHE[path] = AutoTokenizer.from_pretrained(
+            path, local_files_only=True
+        )
+    return _TOKENIZER_CACHE[path]
+
+
 # ------------------------------------------------------------------
 # Google API model definitions (these require API keys)
 # ------------------------------------------------------------------
@@ -397,6 +424,8 @@ class Llm:
     def _vllm_logprobs(
         self, messages: list[BaseMessage]
     ) -> tuple[str, dict[str, float]]:
+        if _vllm_prefill_suffix():
+            return self._vllm_prefill_logprobs(messages)
         resp = self.client.chat.completions.create(
             model=self.model,
             messages=self._to_openai_messages(messages),
@@ -421,6 +450,56 @@ class Llm:
                     "top_logprobs": [
                         {"token": a.token, "logprob": a.logprob}
                         for a in (tok.top_logprobs or [])
+                    ],
+                }
+            )
+        return text, self._extract_logprobs(content)
+
+    def _vllm_prefill_logprobs(
+        self, messages: list[BaseMessage]
+    ) -> tuple[str, dict[str, float]]:
+        """Digit-forced completion for templates with an assistant channel header.
+
+        Renders the chat template without a generation prompt, appends the
+        answer-channel header from ``VLLM_PREFILL_SUFFIX`` and calls
+        ``/v1/completions`` so the first generated token is the acuity digit.
+        Logprobs come from that exact token (``logprobs=20``).
+        """
+        tok_dir = os.environ.get("VLLM_TOKENIZER_DIR", "").strip()
+        if not tok_dir:
+            raise RuntimeError(
+                "VLLM_PREFILL_SUFFIX is set but VLLM_TOKENIZER_DIR is missing; "
+                "point it at the local HF snapshot containing the tokenizer."
+            )
+        tokenizer = _load_hf_tokenizer(tok_dir)
+        prompt = tokenizer.apply_chat_template(
+            self._to_openai_messages(messages),
+            tokenize=False,
+            add_generation_prompt=False,
+        ) + _vllm_prefill_suffix()
+        resp = self.client.completions.create(
+            model=self.model,
+            prompt=prompt,
+            temperature=0,
+            max_tokens=2,  # digit + EOS
+            logprobs=20,
+        )
+        choice = resp.choices[0]
+        text = (choice.text or "").strip()
+        lp = getattr(choice, "logprobs", None)
+        tokens = list(getattr(lp, "tokens", None) or [])
+        token_logprobs = list(getattr(lp, "token_logprobs", None) or [])
+        top_logprobs = list(getattr(lp, "top_logprobs", None) or [])
+        content = []
+        for i, token in enumerate(tokens):
+            top = top_logprobs[i] if i < len(top_logprobs) else {}
+            content.append(
+                {
+                    "token": token,
+                    "logprob": token_logprobs[i] if i < len(token_logprobs) else float("-inf"),
+                    "top_logprobs": [
+                        {"token": tok, "logprob": val}
+                        for tok, val in (top or {}).items()
                     ],
                 }
             )

@@ -13,6 +13,7 @@ from medicalexplainer.llm import (
     _strip_ansi,
     _vllm_api_key,
     _vllm_base_url,
+    _vllm_prefill_suffix,
     default_backend,
 )
 
@@ -414,3 +415,63 @@ def test_print_summary_empty_file_does_not_crash(tmp_path: Path) -> None:
 
     with patch("medicalexplainer.evaluator._console"):
         Evaluator._print_summary(csv_path)  # should not raise
+
+
+
+# ---------------------------------------------------------------------------
+# vLLM prefill path (channel-header templates such as Muse Glimmer)
+# ---------------------------------------------------------------------------
+
+
+def test_vllm_prefill_suffix_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("VLLM_PREFILL_SUFFIX", raising=False)
+    assert _vllm_prefill_suffix() == ""
+
+
+def test_vllm_prefill_uses_completions_endpoint(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """With VLLM_PREFILL_SUFFIX set, digit logprobs come from /v1/completions."""
+    from langchain_core.messages import HumanMessage
+
+    llm = _make_vllm_llm()
+    monkeypatch.setenv("VLLM_PREFILL_SUFFIX", "<|start|>assistant to=user<|message|>")
+    monkeypatch.setenv("VLLM_TOKENIZER_DIR", "/tmp/fake-tokenizer")
+    tok = MagicMock()
+    tok.apply_chat_template.return_value = "RENDERED"
+    monkeypatch.setattr(
+        "medicalexplainer.llm._load_hf_tokenizer", lambda path: tok
+    )
+
+    choice = MagicMock()
+    choice.text = " 3"
+    choice.logprobs = MagicMock(
+        tokens=["3", "<|eot|>"],
+        token_logprobs=[-0.2, -0.1],
+        top_logprobs=[{"3": -0.2, "2": -1.5}, {"<|eot|>": -0.1}],
+    )
+    llm.client.completions.create.return_value = MagicMock(choices=[choice])
+
+    text, logprobs = llm._vllm_logprobs([HumanMessage(content="hi")])
+
+    kwargs = llm.client.completions.create.call_args.kwargs
+    assert kwargs["prompt"] == "RENDERED<|start|>assistant to=user<|message|>"
+    assert kwargs["max_tokens"] == 2
+    assert kwargs["logprobs"] == 20
+    assert text == "3"
+    assert logprobs["3"] == pytest.approx(-0.2)
+    assert logprobs["2"] == pytest.approx(-1.5)
+    assert logprobs["1"] == float("-inf")
+    assert not llm.client.chat.completions.create.called
+
+
+def test_vllm_prefill_requires_tokenizer_dir(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from langchain_core.messages import HumanMessage
+
+    llm = _make_vllm_llm()
+    monkeypatch.setenv("VLLM_PREFILL_SUFFIX", "<|start|>assistant to=user<|message|>")
+    monkeypatch.delenv("VLLM_TOKENIZER_DIR", raising=False)
+    with pytest.raises(RuntimeError, match="VLLM_TOKENIZER_DIR"):
+        llm._vllm_logprobs([HumanMessage(content="hi")])
