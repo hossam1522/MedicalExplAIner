@@ -1,0 +1,591 @@
+{
+  "nominal": 0.9,
+  "calibration": {
+    "nvfp4": "temperature scaled",
+    "qwen36": "temperature scaled",
+    "laya": "validation",
+    "logreg": "in-sample",
+    "histgb": "in-sample",
+    "hybrid": "HistGB + NVFP4, Qwen3.6 and Gemma, five-fold OOF calibration"
+  },
+  "width": "inclusive ESI cardinality",
+  "race": "WHITE is exact uppercased WHITE, NONWHITE includes all other codes",
+  "models": {
+    "nvfp4": {
+      "cal_n": 14000,
+      "pooled": {
+        "threshold": 0.4875883575657828,
+        "overall": {
+          "n": 6000,
+          "covered_n": 5423,
+          "coverage": 0.9038333333333334,
+          "mean_width": 3.913
+        }
+      },
+      "sex": {
+        "overall": {
+          "n": 6000,
+          "covered_n": 5433,
+          "coverage": 0.9055,
+          "mean_width": 3.9231666666666665
+        },
+        "groups": {
+          "F": {
+            "cal_n": 8170,
+            "threshold": 0.49501482668370395,
+            "pooled": {
+              "n": 3709,
+              "covered_n": 3307,
+              "coverage": 0.8916149905634942,
+              "mean_width": 3.8352655702345646
+            },
+            "mondrian": {
+              "n": 3709,
+              "covered_n": 3358,
+              "coverage": 0.9053653275815584,
+              "mean_width": 3.9142626044755997
+            }
+          },
+          "M": {
+            "cal_n": 5830,
+            "threshold": 0.47334028979711834,
+            "pooled": {
+              "n": 2291,
+              "covered_n": 2116,
+              "coverage": 0.9236141422959406,
+              "mean_width": 4.038847664775207
+            },
+            "mondrian": {
+              "n": 2291,
+              "covered_n": 2075,
+              "coverage": 0.9057180270624181,
+              "mean_width": 3.937581841990397
+            }
+          }
+        }
+      },
+      "race": {
+        "overall": {
+          "n": 6000,
+          "covered_n": 5409,
+          "coverage": 0.9015,
+          "mean_width": 3.9036666666666666
+        },
+        "groups": {
+          "NONWHITE": {
+            "cal_n": 7023,
+            "threshold": 0.49606779816393043,
+            "pooled": {
+              "n": 3142,
+              "covered_n": 2780,
+              "coverage": 0.8847867600254615,
+              "mean_width": 3.762889879057925
+            },
+            "mondrian": {
+              "n": 3142,
+              "covered_n": 2830,
+              "coverage": 0.9007001909611713,
+              "mean_width": 3.8612348822406113
+            }
+          },
+          "WHITE": {
+            "cal_n": 6977,
+            "threshold": 0.4714760788564929,
+            "pooled": {
+              "n": 2858,
+              "covered_n": 2643,
+              "coverage": 0.9247725682295311,
+              "mean_width": 4.078026592022393
+            },
+            "mondrian": {
+              "n": 2858,
+              "covered_n": 2579,
+              "coverage": 0.9023792862141358,
+              "mean_width": 3.9503149055283413
+            }
+          }
+        }
+      }
+    },
+    "qwen36": {
+      "cal_n": 14000,
+      "pooled": {
+        "threshold": 0.34021319081178825,
+        "overall": {
+          "n": 6000,
+          "covered_n": 5419,
+          "coverage": 0.9031666666666667,
+          "mean_width": 3.787
+        }
+      },
+      "sex": {
+        "overall": {
+          "n": 6000,
+          "covered_n": 5421,
+          "coverage": 0.9035,
+          "mean_width": 3.787333333333333
+        },
+        "groups": {
+          "F": {
+            "cal_n": 8170,
+            "threshold": 0.3372870726634004,
+            "pooled": {
+              "n": 3709,
+              "covered_n": 3365,
+              "coverage": 0.9072526287409005,
+              "mean_width": 3.7964410892423834
+            },
+            "mondrian": {
+              "n": 3709,
+              "covered_n": 3359,
+              "coverage": 0.905634942032893,
+              "mean_width": 3.769749258560259
+            }
+          },
+          "M": {
+            "cal_n": 5830,
+            "threshold": 0.34517366811535827,
+            "pooled": {
+              "n": 2291,
+              "covered_n": 2054,
+              "coverage": 0.896551724137931,
+              "mean_width": 3.7717154081187254
+            },
+            "mondrian": {
+              "n": 2291,
+              "covered_n": 2062,
+              "coverage": 0.9000436490615452,
+              "mean_width": 3.815800960279354
+            }
+          }
+        }
+      },
+      "race": {
+        "overall": {
+          "n": 6000,
+          "covered_n": 5429,
+          "coverage": 0.9048333333333334,
+          "mean_width": 3.792666666666667
+        },
+        "groups": {
+          "NONWHITE": {
+            "cal_n": 7023,
+            "threshold": 0.3455831899901802,
+            "pooled": {
+              "n": 3142,
+              "covered_n": 2821,
+              "coverage": 0.8978357733927435,
+              "mean_width": 3.753023551877785
+            },
+            "mondrian": {
+              "n": 3142,
+              "covered_n": 2837,
+              "coverage": 0.9029280712921706,
+              "mean_width": 3.8052196053469127
+            }
+          },
+          "WHITE": {
+            "cal_n": 6977,
+            "threshold": 0.3343751804923913,
+            "pooled": {
+              "n": 2858,
+              "covered_n": 2598,
+              "coverage": 0.9090272918124562,
+              "mean_width": 3.8243526941917425
+            },
+            "mondrian": {
+              "n": 2858,
+              "covered_n": 2592,
+              "coverage": 0.906927921623513,
+              "mean_width": 3.7788663400979705
+            }
+          }
+        }
+      }
+    },
+    "laya": {
+      "cal_n": 1400,
+      "pooled": {
+        "threshold": 0.5218661890769848,
+        "overall": {
+          "n": 6000,
+          "covered_n": 5391,
+          "coverage": 0.8985,
+          "mean_width": 1.8325
+        }
+      },
+      "sex": {
+        "overall": {
+          "n": 6000,
+          "covered_n": 5393,
+          "coverage": 0.8988333333333334,
+          "mean_width": 1.8276666666666668
+        },
+        "groups": {
+          "F": {
+            "cal_n": 836,
+            "threshold": 0.5029682189895102,
+            "pooled": {
+              "n": 3709,
+              "covered_n": 3358,
+              "coverage": 0.9053653275815584,
+              "mean_width": 1.861957400916689
+            },
+            "mondrian": {
+              "n": 3709,
+              "covered_n": 3337,
+              "coverage": 0.899703424103532,
+              "mean_width": 1.7344297654354273
+            }
+          },
+          "M": {
+            "cal_n": 564,
+            "threshold": 0.5493245397749495,
+            "pooled": {
+              "n": 2291,
+              "covered_n": 2033,
+              "coverage": 0.8873854212134439,
+              "mean_width": 1.7848101265822784
+            },
+            "mondrian": {
+              "n": 2291,
+              "covered_n": 2056,
+              "coverage": 0.8974247053688346,
+              "mean_width": 1.9786119598428633
+            }
+          }
+        }
+      },
+      "race": {
+        "overall": {
+          "n": 6000,
+          "covered_n": 5409,
+          "coverage": 0.9015,
+          "mean_width": 1.8835
+        },
+        "groups": {
+          "NONWHITE": {
+            "cal_n": 682,
+            "threshold": 0.5276649012081862,
+            "pooled": {
+              "n": 3142,
+              "covered_n": 2837,
+              "coverage": 0.9029280712921706,
+              "mean_width": 1.846594525779758
+            },
+            "mondrian": {
+              "n": 3142,
+              "covered_n": 2844,
+              "coverage": 0.90515595162317,
+              "mean_width": 1.8860598345003183
+            }
+          },
+          "WHITE": {
+            "cal_n": 718,
+            "threshold": 0.5298942004184168,
+            "pooled": {
+              "n": 2858,
+              "covered_n": 2554,
+              "coverage": 0.893631910426872,
+              "mean_width": 1.8170048985304408
+            },
+            "mondrian": {
+              "n": 2858,
+              "covered_n": 2565,
+              "coverage": 0.897480755773268,
+              "mean_width": 1.8806857942617214
+            }
+          }
+        }
+      }
+    },
+    "logreg": {
+      "cal_n": 14000,
+      "pooled": {
+        "threshold": 0.46257000529848225,
+        "overall": {
+          "n": 6000,
+          "covered_n": 5402,
+          "coverage": 0.9003333333333333,
+          "mean_width": 2.1696666666666666
+        }
+      },
+      "sex": {
+        "overall": {
+          "n": 6000,
+          "covered_n": 5407,
+          "coverage": 0.9011666666666667,
+          "mean_width": 2.173
+        },
+        "groups": {
+          "F": {
+            "cal_n": 8170,
+            "threshold": 0.47320855092813896,
+            "pooled": {
+              "n": 3709,
+              "covered_n": 3341,
+              "coverage": 0.9007818819088703,
+              "mean_width": 2.090320841197088
+            },
+            "mondrian": {
+              "n": 3709,
+              "covered_n": 3359,
+              "coverage": 0.905634942032893,
+              "mean_width": 2.185225128066864
+            }
+          },
+          "M": {
+            "cal_n": 5830,
+            "threshold": 0.4495077717563647,
+            "pooled": {
+              "n": 2291,
+              "covered_n": 2061,
+              "coverage": 0.8996071584460934,
+              "mean_width": 2.2981230903535574
+            },
+            "mondrian": {
+              "n": 2291,
+              "covered_n": 2048,
+              "coverage": 0.8939327804452204,
+              "mean_width": 2.1532082060235704
+            }
+          }
+        }
+      },
+      "race": {
+        "overall": {
+          "n": 6000,
+          "covered_n": 5394,
+          "coverage": 0.899,
+          "mean_width": 2.1795
+        },
+        "groups": {
+          "NONWHITE": {
+            "cal_n": 7023,
+            "threshold": 0.48488223505386807,
+            "pooled": {
+              "n": 3142,
+              "covered_n": 2812,
+              "coverage": 0.8949713558243158,
+              "mean_width": 2.132718014003819
+            },
+            "mondrian": {
+              "n": 3142,
+              "covered_n": 2847,
+              "coverage": 0.9061107574793126,
+              "mean_width": 2.3580521960534693
+            }
+          },
+          "WHITE": {
+            "cal_n": 6977,
+            "threshold": 0.43345794882854,
+            "pooled": {
+              "n": 2858,
+              "covered_n": 2590,
+              "coverage": 0.9062281315605318,
+              "mean_width": 2.210286913925822
+            },
+            "mondrian": {
+              "n": 2858,
+              "covered_n": 2547,
+              "coverage": 0.8911826452064381,
+              "mean_width": 1.9832050384884534
+            }
+          }
+        }
+      }
+    },
+    "histgb": {
+      "cal_n": 14000,
+      "pooled": {
+        "threshold": 0.4115234935228076,
+        "overall": {
+          "n": 6000,
+          "covered_n": 5133,
+          "coverage": 0.8555,
+          "mean_width": 1.5981666666666667
+        }
+      },
+      "sex": {
+        "overall": {
+          "n": 6000,
+          "covered_n": 5143,
+          "coverage": 0.8571666666666666,
+          "mean_width": 1.6033333333333333
+        },
+        "groups": {
+          "F": {
+            "cal_n": 8170,
+            "threshold": 0.42517577797711265,
+            "pooled": {
+              "n": 3709,
+              "covered_n": 3170,
+              "coverage": 0.8546778107306552,
+              "mean_width": 1.5651118899973038
+            },
+            "mondrian": {
+              "n": 3709,
+              "covered_n": 3199,
+              "coverage": 0.8624966298193583,
+              "mean_width": 1.6036667565381504
+            }
+          },
+          "M": {
+            "cal_n": 5830,
+            "threshold": 0.3913093910753639,
+            "pooled": {
+              "n": 2291,
+              "covered_n": 1963,
+              "coverage": 0.8568310781318201,
+              "mean_width": 1.6516804888694894
+            },
+            "mondrian": {
+              "n": 2291,
+              "covered_n": 1944,
+              "coverage": 0.8485377564382366,
+              "mean_width": 1.6027935399388913
+            }
+          }
+        }
+      },
+      "race": {
+        "overall": {
+          "n": 6000,
+          "covered_n": 5137,
+          "coverage": 0.8561666666666666,
+          "mean_width": 1.6081666666666667
+        },
+        "groups": {
+          "NONWHITE": {
+            "cal_n": 7023,
+            "threshold": 0.4385223311463764,
+            "pooled": {
+              "n": 3142,
+              "covered_n": 2649,
+              "coverage": 0.8430935709739019,
+              "mean_width": 1.5655633354551242
+            },
+            "mondrian": {
+              "n": 3142,
+              "covered_n": 2689,
+              "coverage": 0.8558243157224698,
+              "mean_width": 1.6524506683640994
+            }
+          },
+          "WHITE": {
+            "cal_n": 6977,
+            "threshold": 0.37695907122459066,
+            "pooled": {
+              "n": 2858,
+              "covered_n": 2484,
+              "coverage": 0.8691392582225332,
+              "mean_width": 1.6340097970608818
+            },
+            "mondrian": {
+              "n": 2858,
+              "covered_n": 2448,
+              "coverage": 0.8565430370888734,
+              "mean_width": 1.559482155353394
+            }
+          }
+        }
+      }
+    },
+    "hybrid": {
+      "cal_n": 14000,
+      "pooled": {
+        "threshold": 0.5503803815539203,
+        "overall": {
+          "n": 6000,
+          "covered_n": 5431,
+          "coverage": 0.9051666666666667,
+          "mean_width": 2.082333333333333
+        }
+      },
+      "sex": {
+        "overall": {
+          "n": 6000,
+          "covered_n": 5439,
+          "coverage": 0.9065,
+          "mean_width": 2.0896666666666666
+        },
+        "groups": {
+          "F": {
+            "cal_n": 8170,
+            "threshold": 0.5490227087386008,
+            "pooled": {
+              "n": 3709,
+              "covered_n": 3361,
+              "coverage": 0.9061741709355622,
+              "mean_width": 2.064707468320302
+            },
+            "mondrian": {
+              "n": 3709,
+              "covered_n": 3359,
+              "coverage": 0.905634942032893,
+              "mean_width": 2.056888649231599
+            }
+          },
+          "M": {
+            "cal_n": 5830,
+            "threshold": 0.5537493647566076,
+            "pooled": {
+              "n": 2291,
+              "covered_n": 2070,
+              "coverage": 0.9035355739851593,
+              "mean_width": 2.110868616324749
+            },
+            "mondrian": {
+              "n": 2291,
+              "covered_n": 2080,
+              "coverage": 0.907900480139677,
+              "mean_width": 2.1427324312527283
+            }
+          }
+        }
+      },
+      "race": {
+        "overall": {
+          "n": 6000,
+          "covered_n": 5425,
+          "coverage": 0.9041666666666667,
+          "mean_width": 2.0741666666666667
+        },
+        "groups": {
+          "NONWHITE": {
+            "cal_n": 7023,
+            "threshold": 0.5665578243093528,
+            "pooled": {
+              "n": 3142,
+              "covered_n": 2841,
+              "coverage": 0.9042011457670274,
+              "mean_width": 2.0661998726925526
+            },
+            "mondrian": {
+              "n": 3142,
+              "covered_n": 2862,
+              "coverage": 0.9108847867600255,
+              "mean_width": 2.184277530235519
+            }
+          },
+          "WHITE": {
+            "cal_n": 6977,
+            "threshold": 0.5305001057716814,
+            "pooled": {
+              "n": 2858,
+              "covered_n": 2590,
+              "coverage": 0.9062281315605318,
+              "mean_width": 2.100069979006298
+            },
+            "mondrian": {
+              "n": 2858,
+              "covered_n": 2563,
+              "coverage": 0.8967809657102869,
+              "mean_width": 1.953114065780266
+            }
+          }
+        }
+      }
+    }
+  }
+}

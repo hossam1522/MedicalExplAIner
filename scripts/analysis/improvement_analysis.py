@@ -123,12 +123,13 @@ def make_features(dfs):
     return pd.concat(parts, axis=1), names
 
 
-def hybrid(name, cal, test, llm_parts_cal, llm_parts_test, clf="logreg"):
+def classifier_probabilities(cal, test, llm_parts_cal, llm_parts_test, clf, *, oof=True):
+    """Return calibration and final test scores. The standalone audit uses in-sample calibration."""
     Xc = pd.concat([build_tabular(cal["stay_id"].to_numpy())] + [d.reset_index(drop=True) for d in llm_parts_cal], axis=1)
     Xt = pd.concat([build_tabular(test["stay_id"].to_numpy())] + [d.reset_index(drop=True) for d in llm_parts_test], axis=1)
     extra = sum([list(d.columns) for d in llm_parts_cal], [])
     num_cols = NUM + extra
-    yc = cal.ground_truth_acuity.to_numpy(int); yt = test.ground_truth_acuity.to_numpy(int)
+    yc = cal.ground_truth_acuity.to_numpy(int)
 
     def pipe():
         pre = ColumnTransformer([
@@ -142,16 +143,24 @@ def hybrid(name, cal, test, llm_parts_cal, llm_parts_test, clf="logreg"):
                                                    l2_regularization=1.0, random_state=SEED))
         return Pipeline([("pre", pre), ("clf", est)])
 
-    # out-of-fold probabilities on calibration for honest conformal calibration
-    oof = np.zeros((len(Xc), 5)); classes = None
-    skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
-    for tr, te in skf.split(Xc, yc):
-        m = pipe().fit(Xc.iloc[tr], yc[tr])
-        classes = list(m.named_steps["clf"].classes_)
-        p = m.predict_proba(Xc.iloc[te])
-        oof[np.ix_(te, [int(c) - 1 for c in classes])] = p
+    def predict(model, frame):
+        probs = np.zeros((len(frame), 5))
+        probs[:, model.classes_.astype(int) - 1] = model.predict_proba(frame)
+        return probs
+
+    if oof:
+        pc = np.zeros((len(Xc), 5))
+        skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
+        for tr, te in skf.split(Xc, yc):
+            m = pipe().fit(Xc.iloc[tr], yc[tr])
+            pc[te] = predict(m, Xc.iloc[te])
     final = pipe().fit(Xc, yc)
-    pt = np.zeros((len(Xt), 5)); pt[:, [int(c) - 1 for c in classes]] = final.predict_proba(Xt)
+    return pc if oof else predict(final, Xc), predict(final, Xt)
+
+
+def hybrid(name, cal, test, llm_parts_cal, llm_parts_test, clf="logreg"):
+    yc = cal.ground_truth_acuity.to_numpy(int); yt = test.ground_truth_acuity.to_numpy(int)
+    oof, pt = classifier_probabilities(cal, test, llm_parts_cal, llm_parts_test, clf)
     pred = pt.argmax(1) + 1
     cb = conformal_block(oof, yc, pt, yt)
     return {

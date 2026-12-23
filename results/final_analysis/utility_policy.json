@@ -1,0 +1,958 @@
+{
+  "calibration": {
+    "laya": "validation",
+    "nvfp4": "temperature scaled",
+    "qwen36": "temperature scaled",
+    "histgb": "in-sample",
+    "hybrid": "HistGB + NVFP4, Qwen3.6 and Gemma, five-fold OOF calibration"
+  },
+  "models": {
+    "nvfp4": {
+      "cal_n": 14000,
+      "test_n": 6000,
+      "scenarios": [
+        {
+          "c_u": 1,
+          "c_o": 1,
+          "c_r": 0.1,
+          "threshold": 0.779388739331401,
+          "cal_mean_cost": 0.09997142857142857,
+          "cal_retained_n": 4,
+          "review_all_cost": 0.1,
+          "test": {
+            "retained_n": 1,
+            "retention": 0.00016666666666666666,
+            "reviewed_fraction": 0.9998333333333334,
+            "under_n": 0,
+            "over_n": 0,
+            "retained_undertriage": 0.0,
+            "retained_exact": 1.0,
+            "mean_cost": 0.09998333333333333,
+            "regret_vs_review_all": -1.6666666666666667e-05
+          }
+        },
+        {
+          "c_u": 1,
+          "c_o": 1,
+          "c_r": 0.5,
+          "threshold": 0.7024382148786436,
+          "cal_mean_cost": 0.49957142857142856,
+          "cal_retained_n": 108,
+          "review_all_cost": 0.5,
+          "test": {
+            "retained_n": 52,
+            "retention": 0.008666666666666666,
+            "reviewed_fraction": 0.9913333333333333,
+            "under_n": 14,
+            "over_n": 10,
+            "retained_undertriage": 0.2692307692307692,
+            "retained_exact": 0.5384615384615384,
+            "mean_cost": 0.49966666666666665,
+            "regret_vs_review_all": -0.0003333333333333333
+          }
+        },
+        {
+          "c_u": 1,
+          "c_o": 1,
+          "c_r": 1.0,
+          "threshold": 0.0,
+          "cal_mean_cost": 0.563,
+          "cal_retained_n": 14000,
+          "review_all_cost": 1.0,
+          "test": {
+            "retained_n": 6000,
+            "retention": 1.0,
+            "reviewed_fraction": 0.0,
+            "under_n": 1535,
+            "over_n": 1831,
+            "retained_undertriage": 0.25583333333333336,
+            "retained_exact": 0.439,
+            "mean_cost": 0.561,
+            "regret_vs_review_all": -0.439
+          }
+        },
+        {
+          "c_u": 3,
+          "c_o": 1,
+          "c_r": 0.1,
+          "threshold": 0.779388739331401,
+          "cal_mean_cost": 0.09997142857142857,
+          "cal_retained_n": 4,
+          "review_all_cost": 0.1,
+          "test": {
+            "retained_n": 1,
+            "retention": 0.00016666666666666666,
+            "reviewed_fraction": 0.9998333333333334,
+            "under_n": 0,
+            "over_n": 0,
+            "retained_undertriage": 0.0,
+            "retained_exact": 1.0,
+            "mean_cost": 0.09998333333333333,
+            "regret_vs_review_all": -1.6666666666666667e-05
+          }
+        },
+        {
+          "c_u": 3,
+          "c_o": 1,
+          "c_r": 0.5,
+          "threshold": 0.779388739331401,
+          "cal_mean_cost": 0.49985714285714283,
+          "cal_retained_n": 4,
+          "review_all_cost": 0.5,
+          "test": {
+            "retained_n": 1,
+            "retention": 0.00016666666666666666,
+            "reviewed_fraction": 0.9998333333333334,
+            "under_n": 0,
+            "over_n": 0,
+            "retained_undertriage": 0.0,
+            "retained_exact": 1.0,
+            "mean_cost": 0.4999166666666667,
+            "regret_vs_review_all": -8.333333333333333e-05
+          }
+        },
+        {
+          "c_u": 3,
+          "c_o": 1,
+          "c_r": 1.0,
+          "threshold": 0.4736450045599109,
+          "cal_mean_cost": 0.9017142857142857,
+          "cal_retained_n": 6369,
+          "review_all_cost": 1.0,
+          "test": {
+            "retained_n": 2773,
+            "retention": 0.46216666666666667,
+            "reviewed_fraction": 0.5378333333333334,
+            "under_n": 198,
+            "over_n": 1575,
+            "retained_undertriage": 0.0714028128380815,
+            "retained_exact": 0.36062026685899745,
+            "mean_cost": 0.8993333333333333,
+            "regret_vs_review_all": -0.10066666666666667
+          }
+        },
+        {
+          "c_u": 10,
+          "c_o": 1,
+          "c_r": 0.1,
+          "threshold": 0.779388739331401,
+          "cal_mean_cost": 0.09997142857142857,
+          "cal_retained_n": 4,
+          "review_all_cost": 0.1,
+          "test": {
+            "retained_n": 1,
+            "retention": 0.00016666666666666666,
+            "reviewed_fraction": 0.9998333333333334,
+            "under_n": 0,
+            "over_n": 0,
+            "retained_undertriage": 0.0,
+            "retained_exact": 1.0,
+            "mean_cost": 0.09998333333333333,
+            "regret_vs_review_all": -1.6666666666666667e-05
+          }
+        },
+        {
+          "c_u": 10,
+          "c_o": 1,
+          "c_r": 0.5,
+          "threshold": 0.779388739331401,
+          "cal_mean_cost": 0.49985714285714283,
+          "cal_retained_n": 4,
+          "review_all_cost": 0.5,
+          "test": {
+            "retained_n": 1,
+            "retention": 0.00016666666666666666,
+            "reviewed_fraction": 0.9998333333333334,
+            "under_n": 0,
+            "over_n": 0,
+            "retained_undertriage": 0.0,
+            "retained_exact": 1.0,
+            "mean_cost": 0.4999166666666667,
+            "regret_vs_review_all": -8.333333333333333e-05
+          }
+        },
+        {
+          "c_u": 10,
+          "c_o": 1,
+          "c_r": 1.0,
+          "threshold": 0.6117533296280036,
+          "cal_mean_cost": 0.9938571428571429,
+          "cal_retained_n": 2847,
+          "review_all_cost": 1.0,
+          "test": {
+            "retained_n": 1189,
+            "retention": 0.19816666666666666,
+            "reviewed_fraction": 0.8018333333333333,
+            "under_n": 57,
+            "over_n": 698,
+            "retained_undertriage": 0.0479394449116905,
+            "retained_exact": 0.3650126156433978,
+            "mean_cost": 1.0131666666666668,
+            "regret_vs_review_all": 0.013166666666666667
+          }
+        }
+      ]
+    },
+    "qwen36": {
+      "cal_n": 14000,
+      "test_n": 6000,
+      "scenarios": [
+        {
+          "c_u": 1,
+          "c_o": 1,
+          "c_r": 0.1,
+          "threshold": 0.8370081046618337,
+          "cal_mean_cost": 0.09992857142857142,
+          "cal_retained_n": 10,
+          "review_all_cost": 0.1,
+          "test": {
+            "retained_n": 1,
+            "retention": 0.00016666666666666666,
+            "reviewed_fraction": 0.9998333333333334,
+            "under_n": 0,
+            "over_n": 0,
+            "retained_undertriage": 0.0,
+            "retained_exact": 1.0,
+            "mean_cost": 0.09998333333333333,
+            "regret_vs_review_all": -1.6666666666666667e-05
+          }
+        },
+        {
+          "c_u": 1,
+          "c_o": 1,
+          "c_r": 0.5,
+          "threshold": 0.561045809255762,
+          "cal_mean_cost": 0.4895357142857143,
+          "cal_retained_n": 1867,
+          "review_all_cost": 0.5,
+          "test": {
+            "retained_n": 818,
+            "retention": 0.13633333333333333,
+            "reviewed_fraction": 0.8636666666666667,
+            "under_n": 197,
+            "over_n": 160,
+            "retained_undertriage": 0.24083129584352078,
+            "retained_exact": 0.5635696821515892,
+            "mean_cost": 0.49133333333333334,
+            "regret_vs_review_all": -0.008666666666666666
+          }
+        },
+        {
+          "c_u": 1,
+          "c_o": 1,
+          "c_r": 1.0,
+          "threshold": 0.0,
+          "cal_mean_cost": 0.5900714285714286,
+          "cal_retained_n": 14000,
+          "review_all_cost": 1.0,
+          "test": {
+            "retained_n": 6000,
+            "retention": 1.0,
+            "reviewed_fraction": 0.0,
+            "under_n": 1789,
+            "over_n": 1725,
+            "retained_undertriage": 0.2981666666666667,
+            "retained_exact": 0.41433333333333333,
+            "mean_cost": 0.5856666666666667,
+            "regret_vs_review_all": -0.41433333333333333
+          }
+        },
+        {
+          "c_u": 3,
+          "c_o": 1,
+          "c_r": 0.1,
+          "threshold": 0.8370081046618337,
+          "cal_mean_cost": 0.09992857142857142,
+          "cal_retained_n": 10,
+          "review_all_cost": 0.1,
+          "test": {
+            "retained_n": 1,
+            "retention": 0.00016666666666666666,
+            "reviewed_fraction": 0.9998333333333334,
+            "under_n": 0,
+            "over_n": 0,
+            "retained_undertriage": 0.0,
+            "retained_exact": 1.0,
+            "mean_cost": 0.09998333333333333,
+            "regret_vs_review_all": -1.6666666666666667e-05
+          }
+        },
+        {
+          "c_u": 3,
+          "c_o": 1,
+          "c_r": 0.5,
+          "threshold": 0.8370081046618337,
+          "cal_mean_cost": 0.49964285714285717,
+          "cal_retained_n": 10,
+          "review_all_cost": 0.5,
+          "test": {
+            "retained_n": 1,
+            "retention": 0.00016666666666666666,
+            "reviewed_fraction": 0.9998333333333334,
+            "under_n": 0,
+            "over_n": 0,
+            "retained_undertriage": 0.0,
+            "retained_exact": 1.0,
+            "mean_cost": 0.4999166666666667,
+            "regret_vs_review_all": -8.333333333333333e-05
+          }
+        },
+        {
+          "c_u": 3,
+          "c_o": 1,
+          "c_r": 1.0,
+          "threshold": 0.561045809255762,
+          "cal_mean_cost": 0.979,
+          "cal_retained_n": 1867,
+          "review_all_cost": 1.0,
+          "test": {
+            "retained_n": 818,
+            "retention": 0.13633333333333333,
+            "reviewed_fraction": 0.8636666666666667,
+            "under_n": 197,
+            "over_n": 160,
+            "retained_undertriage": 0.24083129584352078,
+            "retained_exact": 0.5635696821515892,
+            "mean_cost": 0.9888333333333333,
+            "regret_vs_review_all": -0.011166666666666667
+          }
+        },
+        {
+          "c_u": 10,
+          "c_o": 1,
+          "c_r": 0.1,
+          "threshold": 0.8370081046618337,
+          "cal_mean_cost": 0.09992857142857142,
+          "cal_retained_n": 10,
+          "review_all_cost": 0.1,
+          "test": {
+            "retained_n": 1,
+            "retention": 0.00016666666666666666,
+            "reviewed_fraction": 0.9998333333333334,
+            "under_n": 0,
+            "over_n": 0,
+            "retained_undertriage": 0.0,
+            "retained_exact": 1.0,
+            "mean_cost": 0.09998333333333333,
+            "regret_vs_review_all": -1.6666666666666667e-05
+          }
+        },
+        {
+          "c_u": 10,
+          "c_o": 1,
+          "c_r": 0.5,
+          "threshold": 0.8370081046618337,
+          "cal_mean_cost": 0.49964285714285717,
+          "cal_retained_n": 10,
+          "review_all_cost": 0.5,
+          "test": {
+            "retained_n": 1,
+            "retention": 0.00016666666666666666,
+            "reviewed_fraction": 0.9998333333333334,
+            "under_n": 0,
+            "over_n": 0,
+            "retained_undertriage": 0.0,
+            "retained_exact": 1.0,
+            "mean_cost": 0.4999166666666667,
+            "regret_vs_review_all": -8.333333333333333e-05
+          }
+        },
+        {
+          "c_u": 10,
+          "c_o": 1,
+          "c_r": 1.0,
+          "threshold": 0.8370081046618337,
+          "cal_mean_cost": 0.9992857142857143,
+          "cal_retained_n": 10,
+          "review_all_cost": 1.0,
+          "test": {
+            "retained_n": 1,
+            "retention": 0.00016666666666666666,
+            "reviewed_fraction": 0.9998333333333334,
+            "under_n": 0,
+            "over_n": 0,
+            "retained_undertriage": 0.0,
+            "retained_exact": 1.0,
+            "mean_cost": 0.9998333333333334,
+            "regret_vs_review_all": -0.00016666666666666666
+          }
+        }
+      ]
+    },
+    "laya": {
+      "cal_n": 1400,
+      "test_n": 6000,
+      "scenarios": [
+        {
+          "c_u": 1,
+          "c_o": 1,
+          "c_r": 0.1,
+          "threshold": 0.8871176355293914,
+          "cal_mean_cost": 0.09571428571428571,
+          "cal_retained_n": 100,
+          "review_all_cost": 0.1,
+          "test": {
+            "retained_n": 444,
+            "retention": 0.074,
+            "reviewed_fraction": 0.926,
+            "under_n": 32,
+            "over_n": 16,
+            "retained_undertriage": 0.07207207207207207,
+            "retained_exact": 0.8918918918918919,
+            "mean_cost": 0.1006,
+            "regret_vs_review_all": 0.0006
+          }
+        },
+        {
+          "c_u": 1,
+          "c_o": 1,
+          "c_r": 0.5,
+          "threshold": 0.5245987120404163,
+          "cal_mean_cost": 0.305,
+          "cal_retained_n": 1302,
+          "review_all_cost": 0.5,
+          "test": {
+            "retained_n": 5602,
+            "retention": 0.9336666666666666,
+            "reviewed_fraction": 0.06633333333333333,
+            "under_n": 727,
+            "over_n": 894,
+            "retained_undertriage": 0.1297750803284541,
+            "retained_exact": 0.7106390574794716,
+            "mean_cost": 0.30333333333333334,
+            "regret_vs_review_all": -0.19666666666666666
+          }
+        },
+        {
+          "c_u": 1,
+          "c_o": 1,
+          "c_r": 1.0,
+          "threshold": 0.0,
+          "cal_mean_cost": 0.30642857142857144,
+          "cal_retained_n": 1400,
+          "review_all_cost": 1.0,
+          "test": {
+            "retained_n": 6000,
+            "retention": 1.0,
+            "reviewed_fraction": 0.0,
+            "under_n": 838,
+            "over_n": 1006,
+            "retained_undertriage": 0.13966666666666666,
+            "retained_exact": 0.6926666666666667,
+            "mean_cost": 0.30733333333333335,
+            "regret_vs_review_all": -0.6926666666666667
+          }
+        },
+        {
+          "c_u": 3,
+          "c_o": 1,
+          "c_r": 0.1,
+          "threshold": 0.9433711936890108,
+          "cal_mean_cost": 0.09942857142857142,
+          "cal_retained_n": 8,
+          "review_all_cost": 0.1,
+          "test": {
+            "retained_n": 47,
+            "retention": 0.007833333333333333,
+            "reviewed_fraction": 0.9921666666666666,
+            "under_n": 2,
+            "over_n": 1,
+            "retained_undertriage": 0.0425531914893617,
+            "retained_exact": 0.9361702127659575,
+            "mean_cost": 0.10038333333333334,
+            "regret_vs_review_all": 0.00038333333333333334
+          }
+        },
+        {
+          "c_u": 3,
+          "c_o": 1,
+          "c_r": 0.5,
+          "threshold": 0.8288525498023239,
+          "cal_mean_cost": 0.4617857142857143,
+          "cal_retained_n": 287,
+          "review_all_cost": 0.5,
+          "test": {
+            "retained_n": 1170,
+            "retention": 0.195,
+            "reviewed_fraction": 0.805,
+            "under_n": 119,
+            "over_n": 53,
+            "retained_undertriage": 0.10170940170940171,
+            "retained_exact": 0.852991452991453,
+            "mean_cost": 0.4708333333333333,
+            "regret_vs_review_all": -0.029166666666666667
+          }
+        },
+        {
+          "c_u": 3,
+          "c_o": 1,
+          "c_r": 1.0,
+          "threshold": 0.4721705153280705,
+          "cal_mean_cost": 0.5764285714285714,
+          "cal_retained_n": 1389,
+          "review_all_cost": 1.0,
+          "test": {
+            "retained_n": 5966,
+            "retention": 0.9943333333333333,
+            "reviewed_fraction": 0.005666666666666667,
+            "under_n": 824,
+            "over_n": 997,
+            "retained_undertriage": 0.13811599061347637,
+            "retained_exact": 0.6947703654039558,
+            "mean_cost": 0.5838333333333333,
+            "regret_vs_review_all": -0.4161666666666667
+          }
+        },
+        {
+          "c_u": 10,
+          "c_o": 1,
+          "c_r": 0.1,
+          "threshold": 0.9433711936890108,
+          "cal_mean_cost": 0.09942857142857142,
+          "cal_retained_n": 8,
+          "review_all_cost": 0.1,
+          "test": {
+            "retained_n": 47,
+            "retention": 0.007833333333333333,
+            "reviewed_fraction": 0.9921666666666666,
+            "under_n": 2,
+            "over_n": 1,
+            "retained_undertriage": 0.0425531914893617,
+            "retained_exact": 0.9361702127659575,
+            "mean_cost": 0.10271666666666666,
+            "regret_vs_review_all": 0.0027166666666666667
+          }
+        },
+        {
+          "c_u": 10,
+          "c_o": 1,
+          "c_r": 0.5,
+          "threshold": 0.8871176355293914,
+          "cal_mean_cost": 0.4928571428571429,
+          "cal_retained_n": 100,
+          "review_all_cost": 0.5,
+          "test": {
+            "retained_n": 444,
+            "retention": 0.074,
+            "reviewed_fraction": 0.926,
+            "under_n": 32,
+            "over_n": 16,
+            "retained_undertriage": 0.07207207207207207,
+            "retained_exact": 0.8918918918918919,
+            "mean_cost": 0.519,
+            "regret_vs_review_all": 0.019
+          }
+        },
+        {
+          "c_u": 10,
+          "c_o": 1,
+          "c_r": 1.0,
+          "threshold": 0.8871176355293914,
+          "cal_mean_cost": 0.9571428571428572,
+          "cal_retained_n": 100,
+          "review_all_cost": 1.0,
+          "test": {
+            "retained_n": 444,
+            "retention": 0.074,
+            "reviewed_fraction": 0.926,
+            "under_n": 32,
+            "over_n": 16,
+            "retained_undertriage": 0.07207207207207207,
+            "retained_exact": 0.8918918918918919,
+            "mean_cost": 0.982,
+            "regret_vs_review_all": -0.018
+          }
+        }
+      ]
+    },
+    "histgb": {
+      "cal_n": 14000,
+      "test_n": 6000,
+      "scenarios": [
+        {
+          "c_u": 1,
+          "c_o": 1,
+          "c_r": 0.1,
+          "threshold": 0.8049546915456047,
+          "cal_mean_cost": 0.09345714285714286,
+          "cal_retained_n": 1876,
+          "review_all_cost": 0.1,
+          "test": {
+            "retained_n": 766,
+            "retention": 0.12766666666666668,
+            "reviewed_fraction": 0.8723333333333333,
+            "under_n": 61,
+            "over_n": 68,
+            "retained_undertriage": 0.07963446475195822,
+            "retained_exact": 0.8315926892950392,
+            "mean_cost": 0.10873333333333333,
+            "regret_vs_review_all": 0.008733333333333333
+          }
+        },
+        {
+          "c_u": 1,
+          "c_o": 1,
+          "c_r": 0.5,
+          "threshold": 0.48123099419143056,
+          "cal_mean_cost": 0.29528571428571426,
+          "cal_retained_n": 13476,
+          "review_all_cost": 0.5,
+          "test": {
+            "retained_n": 5801,
+            "retention": 0.9668333333333333,
+            "reviewed_fraction": 0.033166666666666664,
+            "under_n": 1191,
+            "over_n": 827,
+            "retained_undertriage": 0.20530942940872263,
+            "retained_exact": 0.6521289432856404,
+            "mean_cost": 0.35291666666666666,
+            "regret_vs_review_all": -0.14708333333333334
+          }
+        },
+        {
+          "c_u": 1,
+          "c_o": 1,
+          "c_r": 1.0,
+          "threshold": 0.0,
+          "cal_mean_cost": 0.2995,
+          "cal_retained_n": 14000,
+          "review_all_cost": 1.0,
+          "test": {
+            "retained_n": 6000,
+            "retention": 1.0,
+            "reviewed_fraction": 0.0,
+            "under_n": 1251,
+            "over_n": 874,
+            "retained_undertriage": 0.2085,
+            "retained_exact": 0.6458333333333334,
+            "mean_cost": 0.3541666666666667,
+            "regret_vs_review_all": -0.6458333333333334
+          }
+        },
+        {
+          "c_u": 3,
+          "c_o": 1,
+          "c_r": 0.1,
+          "threshold": 0.9059652025063106,
+          "cal_mean_cost": 0.09790714285714286,
+          "cal_retained_n": 433,
+          "review_all_cost": 0.1,
+          "test": {
+            "retained_n": 171,
+            "retention": 0.0285,
+            "reviewed_fraction": 0.9715,
+            "under_n": 7,
+            "over_n": 9,
+            "retained_undertriage": 0.04093567251461988,
+            "retained_exact": 0.9064327485380117,
+            "mean_cost": 0.10215,
+            "regret_vs_review_all": 0.00215
+          }
+        },
+        {
+          "c_u": 3,
+          "c_o": 1,
+          "c_r": 0.5,
+          "threshold": 0.7050154735864368,
+          "cal_mean_cost": 0.42542857142857143,
+          "cal_retained_n": 4708,
+          "review_all_cost": 0.5,
+          "test": {
+            "retained_n": 1962,
+            "retention": 0.327,
+            "reviewed_fraction": 0.673,
+            "under_n": 224,
+            "over_n": 221,
+            "retained_undertriage": 0.11416921508664628,
+            "retained_exact": 0.7731906218144751,
+            "mean_cost": 0.48533333333333334,
+            "regret_vs_review_all": -0.014666666666666666
+          }
+        },
+        {
+          "c_u": 3,
+          "c_o": 1,
+          "c_r": 1.0,
+          "threshold": 0.5494040199569755,
+          "cal_mean_cost": 0.6437857142857143,
+          "cal_retained_n": 11122,
+          "review_all_cost": 1.0,
+          "test": {
+            "retained_n": 4717,
+            "retention": 0.7861666666666667,
+            "reviewed_fraction": 0.21383333333333332,
+            "under_n": 861,
+            "over_n": 614,
+            "retained_undertriage": 0.1825312698749205,
+            "retained_exact": 0.6873012507949968,
+            "mean_cost": 0.7466666666666667,
+            "regret_vs_review_all": -0.25333333333333335
+          }
+        },
+        {
+          "c_u": 10,
+          "c_o": 1,
+          "c_r": 0.1,
+          "threshold": 0.9192774280097751,
+          "cal_mean_cost": 0.09914285714285714,
+          "cal_retained_n": 330,
+          "review_all_cost": 0.1,
+          "test": {
+            "retained_n": 125,
+            "retention": 0.020833333333333332,
+            "reviewed_fraction": 0.9791666666666666,
+            "under_n": 3,
+            "over_n": 4,
+            "retained_undertriage": 0.024,
+            "retained_exact": 0.944,
+            "mean_cost": 0.10358333333333333,
+            "regret_vs_review_all": 0.0035833333333333333
+          }
+        },
+        {
+          "c_u": 10,
+          "c_o": 1,
+          "c_r": 0.5,
+          "threshold": 0.8293692996986922,
+          "cal_mean_cost": 0.4793928571428571,
+          "cal_retained_n": 1453,
+          "review_all_cost": 0.5,
+          "test": {
+            "retained_n": 595,
+            "retention": 0.09916666666666667,
+            "reviewed_fraction": 0.9008333333333334,
+            "under_n": 44,
+            "over_n": 46,
+            "retained_undertriage": 0.07394957983193277,
+            "retained_exact": 0.8487394957983193,
+            "mean_cost": 0.5314166666666666,
+            "regret_vs_review_all": 0.03141666666666667
+          }
+        },
+        {
+          "c_u": 10,
+          "c_o": 1,
+          "c_r": 1.0,
+          "threshold": 0.7407543522661384,
+          "cal_mean_cost": 0.9067142857142857,
+          "cal_retained_n": 3326,
+          "review_all_cost": 1.0,
+          "test": {
+            "retained_n": 1382,
+            "retention": 0.23033333333333333,
+            "reviewed_fraction": 0.7696666666666667,
+            "under_n": 128,
+            "over_n": 148,
+            "retained_undertriage": 0.09261939218523878,
+            "retained_exact": 0.8002894356005789,
+            "mean_cost": 1.0076666666666667,
+            "regret_vs_review_all": 0.007666666666666666
+          }
+        }
+      ]
+    },
+    "hybrid": {
+      "cal_n": 14000,
+      "test_n": 6000,
+      "scenarios": [
+        {
+          "c_u": 1,
+          "c_o": 1,
+          "c_r": 0.1,
+          "threshold": 0.9189875957832372,
+          "cal_mean_cost": 0.09906428571428572,
+          "cal_retained_n": 361,
+          "review_all_cost": 0.1,
+          "test": {
+            "retained_n": 185,
+            "retention": 0.030833333333333334,
+            "reviewed_fraction": 0.9691666666666666,
+            "under_n": 7,
+            "over_n": 4,
+            "retained_undertriage": 0.03783783783783784,
+            "retained_exact": 0.9405405405405406,
+            "mean_cost": 0.09875,
+            "regret_vs_review_all": -0.00125
+          }
+        },
+        {
+          "c_u": 1,
+          "c_o": 1,
+          "c_r": 0.5,
+          "threshold": 0.46481313506361244,
+          "cal_mean_cost": 0.3086785714285714,
+          "cal_retained_n": 13859,
+          "review_all_cost": 0.5,
+          "test": {
+            "retained_n": 5947,
+            "retention": 0.9911666666666666,
+            "reviewed_fraction": 0.008833333333333334,
+            "under_n": 921,
+            "over_n": 877,
+            "retained_undertriage": 0.15486800067260803,
+            "retained_exact": 0.6976626870691105,
+            "mean_cost": 0.3040833333333333,
+            "regret_vs_review_all": -0.19591666666666666
+          }
+        },
+        {
+          "c_u": 1,
+          "c_o": 1,
+          "c_r": 1.0,
+          "threshold": 0.0,
+          "cal_mean_cost": 0.3095,
+          "cal_retained_n": 14000,
+          "review_all_cost": 1.0,
+          "test": {
+            "retained_n": 6000,
+            "retention": 1.0,
+            "reviewed_fraction": 0.0,
+            "under_n": 943,
+            "over_n": 884,
+            "retained_undertriage": 0.15716666666666668,
+            "retained_exact": 0.6955,
+            "mean_cost": 0.3045,
+            "regret_vs_review_all": -0.6955
+          }
+        },
+        {
+          "c_u": 3,
+          "c_o": 1,
+          "c_r": 0.1,
+          "threshold": 0.9498248530845803,
+          "cal_mean_cost": 0.09978571428571428,
+          "cal_retained_n": 120,
+          "review_all_cost": 0.1,
+          "test": {
+            "retained_n": 70,
+            "retention": 0.011666666666666667,
+            "reviewed_fraction": 0.9883333333333333,
+            "under_n": 1,
+            "over_n": 0,
+            "retained_undertriage": 0.014285714285714285,
+            "retained_exact": 0.9857142857142858,
+            "mean_cost": 0.09933333333333333,
+            "regret_vs_review_all": -0.0006666666666666666
+          }
+        },
+        {
+          "c_u": 3,
+          "c_o": 1,
+          "c_r": 0.5,
+          "threshold": 0.7948480401026926,
+          "cal_mean_cost": 0.4724285714285714,
+          "cal_retained_n": 3682,
+          "review_all_cost": 0.5,
+          "test": {
+            "retained_n": 1533,
+            "retention": 0.2555,
+            "reviewed_fraction": 0.7445,
+            "under_n": 146,
+            "over_n": 117,
+            "retained_undertriage": 0.09523809523809523,
+            "retained_exact": 0.8284409654272668,
+            "mean_cost": 0.46475,
+            "regret_vs_review_all": -0.03525
+          }
+        },
+        {
+          "c_u": 3,
+          "c_o": 1,
+          "c_r": 1.0,
+          "threshold": 0.5092528339385137,
+          "cal_mean_cost": 0.6265,
+          "cal_retained_n": 13171,
+          "review_all_cost": 1.0,
+          "test": {
+            "retained_n": 5680,
+            "retention": 0.9466666666666667,
+            "reviewed_fraction": 0.05333333333333334,
+            "under_n": 838,
+            "over_n": 819,
+            "retained_undertriage": 0.14753521126760563,
+            "retained_exact": 0.708274647887324,
+            "mean_cost": 0.6088333333333333,
+            "regret_vs_review_all": -0.39116666666666666
+          }
+        },
+        {
+          "c_u": 10,
+          "c_o": 1,
+          "c_r": 0.1,
+          "threshold": 0.9665928201794028,
+          "cal_mean_cost": 0.09985,
+          "cal_retained_n": 41,
+          "review_all_cost": 0.1,
+          "test": {
+            "retained_n": 24,
+            "retention": 0.004,
+            "reviewed_fraction": 0.996,
+            "under_n": 1,
+            "over_n": 0,
+            "retained_undertriage": 0.041666666666666664,
+            "retained_exact": 0.9583333333333334,
+            "mean_cost": 0.10126666666666667,
+            "regret_vs_review_all": 0.0012666666666666666
+          }
+        },
+        {
+          "c_u": 10,
+          "c_o": 1,
+          "c_r": 0.5,
+          "threshold": 0.9498248530845803,
+          "cal_mean_cost": 0.49735714285714283,
+          "cal_retained_n": 120,
+          "review_all_cost": 0.5,
+          "test": {
+            "retained_n": 70,
+            "retention": 0.011666666666666667,
+            "reviewed_fraction": 0.9883333333333333,
+            "under_n": 1,
+            "over_n": 0,
+            "retained_undertriage": 0.014285714285714285,
+            "retained_exact": 0.9857142857142858,
+            "mean_cost": 0.49583333333333335,
+            "regret_vs_review_all": -0.004166666666666667
+          }
+        },
+        {
+          "c_u": 10,
+          "c_o": 1,
+          "c_r": 1.0,
+          "threshold": 0.9189875957832372,
+          "cal_mean_cost": 0.9867857142857143,
+          "cal_retained_n": 361,
+          "review_all_cost": 1.0,
+          "test": {
+            "retained_n": 185,
+            "retention": 0.030833333333333334,
+            "reviewed_fraction": 0.9691666666666666,
+            "under_n": 7,
+            "over_n": 4,
+            "retained_undertriage": 0.03783783783783784,
+            "retained_exact": 0.9405405405405406,
+            "mean_cost": 0.9815,
+            "regret_vs_review_all": -0.0185
+          }
+        }
+      ]
+    }
+  },
+  "c_u": [
+    1,
+    3,
+    10
+  ],
+  "c_o": 1,
+  "c_r": [
+    0.1,
+    0.5,
+    1.0
+  ],
+  "illustrated": {
+    "c_u": 3,
+    "c_o": 1,
+    "c_r": 0.5
+  },
+  "rule": "Hypothetical directional cost per retained error, c_r per review. Minimize calibration mean cost, ties favor higher retention. Null threshold reviews all, zero retains all. Null rates have no retained stays."
+}
