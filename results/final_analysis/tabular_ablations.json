@@ -1,0 +1,188 @@
+{
+ "variants": [
+  [
+   "full",
+   null
+  ],
+  [
+   "no_cc",
+   "chiefcomplaint"
+  ],
+  [
+   "drop_gender",
+   "gender"
+  ],
+  [
+   "drop_arrival_transport",
+   "arrival_transport"
+  ],
+  [
+   "drop_heartrate",
+   "heartrate"
+  ],
+  [
+   "drop_resprate",
+   "resprate"
+  ],
+  [
+   "drop_o2sat",
+   "o2sat"
+  ],
+  [
+   "drop_sbp",
+   "sbp"
+  ],
+  [
+   "drop_dbp",
+   "dbp"
+  ],
+  [
+   "drop_pain",
+   "pain"
+  ]
+ ],
+ "logreg": {
+  "full": {
+   "exact": 0.6288333333333334,
+   "within_one": 0.9693333333333334,
+   "qwk": 0.3319740443430773,
+   "undertriage": 0.2455,
+   "overtriage": 0.12566666666666668
+  },
+  "no_cc": {
+   "exact": 0.5808333333333333,
+   "within_one": 0.9633333333333334,
+   "qwk": 0.21988459697559293,
+   "undertriage": 0.2951666666666667,
+   "overtriage": 0.124
+  },
+  "drop_gender": {
+   "exact": 0.6203333333333333,
+   "within_one": 0.9666666666666667,
+   "qwk": 0.30581390104045103,
+   "undertriage": 0.25216666666666665,
+   "overtriage": 0.1275
+  },
+  "drop_arrival_transport": {
+   "exact": 0.6173333333333333,
+   "within_one": 0.963,
+   "qwk": 0.268504165105673,
+   "undertriage": 0.2843333333333333,
+   "overtriage": 0.09833333333333333
+  },
+  "drop_heartrate": {
+   "exact": 0.628,
+   "within_one": 0.9673333333333334,
+   "qwk": 0.3155856438992105,
+   "undertriage": 0.24533333333333332,
+   "overtriage": 0.12666666666666668
+  },
+  "drop_resprate": {
+   "exact": 0.6196666666666667,
+   "within_one": 0.9663333333333334,
+   "qwk": 0.2959650361805226,
+   "undertriage": 0.25366666666666665,
+   "overtriage": 0.12666666666666668
+  },
+  "drop_o2sat": {
+   "exact": 0.6286666666666667,
+   "within_one": 0.9693333333333334,
+   "qwk": 0.33105995315013403,
+   "undertriage": 0.24566666666666667,
+   "overtriage": 0.12566666666666668
+  },
+  "drop_sbp": {
+   "exact": 0.6283333333333333,
+   "within_one": 0.969,
+   "qwk": 0.3285499609324294,
+   "undertriage": 0.2455,
+   "overtriage": 0.12616666666666668
+  },
+  "drop_dbp": {
+   "exact": 0.6281666666666667,
+   "within_one": 0.9691666666666666,
+   "qwk": 0.3305826725994224,
+   "undertriage": 0.24583333333333332,
+   "overtriage": 0.126
+  },
+  "drop_pain": {
+   "exact": 0.6181666666666666,
+   "within_one": 0.9676666666666667,
+   "qwk": 0.3054687066874846,
+   "undertriage": 0.2605,
+   "overtriage": 0.12133333333333333
+  }
+ },
+ "histgb": {
+  "full": {
+   "exact": 0.6541666666666667,
+   "within_one": 0.984,
+   "qwk": 0.4966620203790948,
+   "undertriage": 0.20466666666666666,
+   "overtriage": 0.14116666666666666
+  },
+  "no_cc": {
+   "exact": 0.6103333333333333,
+   "within_one": 0.9836666666666667,
+   "qwk": 0.42969981491736875,
+   "undertriage": 0.26033333333333336,
+   "overtriage": 0.12933333333333333
+  },
+  "drop_gender": {
+   "exact": 0.6531666666666667,
+   "within_one": 0.984,
+   "qwk": 0.4956196577874431,
+   "undertriage": 0.20433333333333334,
+   "overtriage": 0.1425
+  },
+  "drop_arrival_transport": {
+   "exact": 0.6488333333333334,
+   "within_one": 0.9846666666666667,
+   "qwk": 0.48928121463812424,
+   "undertriage": 0.219,
+   "overtriage": 0.13216666666666665
+  },
+  "drop_heartrate": {
+   "exact": 0.647,
+   "within_one": 0.9788333333333333,
+   "qwk": 0.44968769575676826,
+   "undertriage": 0.21166666666666667,
+   "overtriage": 0.14133333333333334
+  },
+  "drop_resprate": {
+   "exact": 0.645,
+   "within_one": 0.9838333333333333,
+   "qwk": 0.4782669908045363,
+   "undertriage": 0.21066666666666667,
+   "overtriage": 0.14433333333333334
+  },
+  "drop_o2sat": {
+   "exact": 0.6485,
+   "within_one": 0.9826666666666667,
+   "qwk": 0.4800938136103037,
+   "undertriage": 0.20833333333333334,
+   "overtriage": 0.14316666666666666
+  },
+  "drop_sbp": {
+   "exact": 0.647,
+   "within_one": 0.9816666666666667,
+   "qwk": 0.46766354426270196,
+   "undertriage": 0.21283333333333335,
+   "overtriage": 0.14016666666666666
+  },
+  "drop_dbp": {
+   "exact": 0.6533333333333333,
+   "within_one": 0.9841666666666666,
+   "qwk": 0.4946425729268005,
+   "undertriage": 0.206,
+   "overtriage": 0.14066666666666666
+  },
+  "drop_pain": {
+   "exact": 0.6465,
+   "within_one": 0.9836666666666667,
+   "qwk": 0.48385346471893154,
+   "undertriage": 0.21766666666666667,
+   "overtriage": 0.13583333333333333
+  }
+ }
+}

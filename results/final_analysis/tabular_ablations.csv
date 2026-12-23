@@ -1,0 +1,11 @@
+variant,dropped,logreg_exact,logreg_qwk,logreg_under,histgb_exact,histgb_qwk,histgb_under
+full,none,0.6288,0.332,0.2455,0.6542,0.4967,0.2047
+no_cc,chiefcomplaint,0.5808,0.2199,0.2952,0.6103,0.4297,0.2603
+drop_gender,gender,0.6203,0.3058,0.2522,0.6532,0.4956,0.2043
+drop_arrival_transport,arrival_transport,0.6173,0.2685,0.2843,0.6488,0.4893,0.219
+drop_heartrate,heartrate,0.628,0.3156,0.2453,0.647,0.4497,0.2117
+drop_resprate,resprate,0.6197,0.296,0.2537,0.645,0.4783,0.2107
+drop_o2sat,o2sat,0.6287,0.3311,0.2457,0.6485,0.4801,0.2083
+drop_sbp,sbp,0.6283,0.3285,0.2455,0.647,0.4677,0.2128
+drop_dbp,dbp,0.6282,0.3306,0.2458,0.6533,0.4946,0.206
+drop_pain,pain,0.6182,0.3055,0.2605,0.6465,0.4839,0.2177
