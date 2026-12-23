@@ -1,4 +1,6 @@
-results/
+results/*
+!results/final_analysis/
+!results/final_analysis/**
 
 # Dataset and evaluation output — do not commit
 data/
