@@ -1,0 +1,12 @@
+{
+ "model_served": "Intern-Decision-4B",
+ "model_official": "internlm/Intern-Decision-4B",
+ "runtime": "transformers 5.13.0 (.venv) HF reference DecisionEngine from snapshot inference.py; 3 parallel processes over shards",
+ "snapshot": "38c9dafbbef52dd04bae943c0c6ac918419adfd5",
+ "checkpoint_temperature": 1.99241824,
+ "N": 20000, "cal_n": 14000, "test_n": 6000,
+ "fields": ["gender","arrival_transport","heartrate","resprate","o2sat","sbp","dbp","pain","chiefcomplaint"],
+ "question": {"type":"choice","instructions":"Assign the Emergency Severity Index (ESI) triage level to this patient using the ESI version 4 algorithm.","criteria":{"1":"ESI 1: requires immediate life-saving intervention","2":"ESI 2: high-risk situation, emergent, severe pain or distress","3":"ESI 3: urgent, expected to require two or more resources","4":"ESI 4: less urgent, expected to require one resource","5":"ESI 5: non-urgent, expected to require no resources"}},
+ "state": "ds.build_context(record) text",
+ "note": "structured decision model, same ordered cohort as NVFP4/Gemma/Qwen3.6/Nemotron studies; probabilities from answers.esi.probabilities after checkpoint temperature scaling"
+}

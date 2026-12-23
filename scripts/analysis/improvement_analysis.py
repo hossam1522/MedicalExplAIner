@@ -65,21 +65,29 @@ def arm_logprob(arm_key, label):
     return res, pc, pt, pred, yt
 
 
-def arm_decision():
-    cal, test = load("study_nemo_decision_big")
+DECISIONS = {
+    "nemotron_decision": ("study_nemo_decision_big", "Nemotron 3.5 Decision 8B"),
+    "intern_decision": ("study_intern_decision_big", "Intern-Decision-4B"),
+    "tdecision": ("study_tdecision_big", "T-Decision-1-9B"),
+}
+
+
+def arm_decision(study_dir, label):
+    """Decision-model arm: probabilities in prob_1..prob_5 on the shared big split."""
+    base = ROOT / "results" / study_dir
+    cal = pd.read_csv(base / "cal.csv"); test = pd.read_csv(base / "test.csv")
     yc = cal.ground_truth_acuity.to_numpy(int); yt = test.ground_truth_acuity.to_numpy(int)
     pc = cal[[f"prob_{i}" for i in range(1, 6)]].to_numpy(float)
     pt = test[[f"prob_{i}" for i in range(1, 6)]].to_numpy(float)
     pc = pc / np.clip(pc.sum(1, keepdims=True), 1e-12, None)
     pt = pt / np.clip(pt.sum(1, keepdims=True), 1e-12, None)
-    # fit a temperature on the decision probabilities via their logs
     lc = np.log(np.clip(pc, 1e-12, 1)); lt = np.log(np.clip(pt, 1e-12, 1))
     T, _ = fit_T(lc, yc)
     pc_t, pt_t = temper(lc, T), temper(lt, T)
     pred = pt_t.argmax(1) + 1
     cb = conformal_block(pc_t, yc, pt_t, yt)
     res = {
-        "label": "Nemotron 3.5 Decision 8B", "T_star": T,
+        "label": label, "study_dir": study_dir, "T_star": T,
         "point": point_metrics(pred, yt),
         "point_raw": point_metrics(pt.argmax(1) + 1, yt),
         "conformal": {k: v for k, v in cb.items() if k != "sets"},
@@ -192,10 +200,11 @@ def main():
         out["arms"][key] = res
         probs[key] = pt
 
-    if (ROOT / "results" / "study_nemo_decision_big" / "test.csv").exists():
-        res, pc, pt, pred, yt = arm_decision()
-        out["arms"]["nemotron_decision"] = res
-        probs["nemo"] = pt
+    for key, (study_dir, label) in DECISIONS.items():
+        if (ROOT / "results" / study_dir / "test.csv").exists():
+            res, pc, pt, pred, yt = arm_decision(study_dir, label)
+            out["arms"][key] = res
+            probs[key] = pt
 
     # ---- hybrid stacking -----------------------------------------------------
     nv_c, nv_t = load(ARMS["nvfp4"][0])

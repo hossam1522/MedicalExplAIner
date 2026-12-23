@@ -113,6 +113,7 @@
   },
   "nemotron_decision": {
    "label": "Nemotron 3.5 Decision 8B",
+   "study_dir": "study_nemo_decision_big",
    "T_star": 8.0,
    "point": {
     "n": 6000,
@@ -154,6 +155,52 @@
     "3": 0.05009276437847866,
     "4": 0.5123456790123457,
     "5": 0.75
+   }
+  },
+  "intern_decision": {
+   "label": "Intern-Decision-4B",
+   "study_dir": "study_intern_decision_big",
+   "T_star": 2.0,
+   "point": {
+    "n": 6000,
+    "exact": 0.23533333333333334,
+    "within_one": 0.8113333333333334,
+    "qwk": 0.025753639408644058,
+    "undertriage": 0.513,
+    "overtriage": 0.25166666666666665
+   },
+   "point_raw": {
+    "n": 6000,
+    "exact": 0.23533333333333334,
+    "within_one": 0.8113333333333334,
+    "qwk": 0.025753639408644058,
+    "undertriage": 0.513,
+    "overtriage": 0.25166666666666665
+   },
+   "conformal": {
+    "threshold": 0.245083718216982,
+    "coverage": 0.8968333333333334,
+    "mean_width": 3.4835,
+    "ece": 0.1312299773982705
+   },
+   "deferral": {
+    "urg0_w1": {
+     "retained": 116,
+     "retention": 0.019333333333333334,
+     "undertriage_retained": 0.4051724137931034
+    },
+    "urg2_w1": {
+     "retained": 50,
+     "retention": 0.008333333333333333,
+     "undertriage_retained": 0.76
+    }
+   },
+   "recall_by_true": {
+    "1": 0.12307692307692308,
+    "2": 0.28774254614292477,
+    "3": 0.19387755102040816,
+    "4": 0.4228395061728395,
+    "5": 0.0
    }
   }
  },
