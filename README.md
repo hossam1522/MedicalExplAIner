@@ -4,10 +4,10 @@ Predict ESI triage acuity levels (1-5) using Large Language Models on [MIMIC-IV-
 
 ## Paper artifacts
 
-- `MANUSCRIPT_EN.md` — current English manuscript (submission draft)
-- `RESULTS_TEMPORAL_NVFP4.md` — full temporal study report (blocks A–D)
-- `results/final_analysis/` — final tables, JSON aggregates and figures
+- `results/final_analysis/` — aggregate tables (`FINAL_TABLES.md`, `IMPROVEMENT_TABLES.md`, `ABLATIONS_TABLE.md`), JSON aggregates and figures
 - `scripts/analysis/final_analysis.py` — final CPU analysis (baselines, bootstrap, sensitivity, nested)
+- `scripts/analysis/improvement_analysis.py` — extension models, hybrids and ESI-1 override sweep
+- `scripts/analysis/tabular_ablations.py`, `fairness_policy.py`, `ablation_table.py` — field ablations, parity audit and review policy
 - `scripts/studies/` — study runners and serving scripts
 
 ## Overview
