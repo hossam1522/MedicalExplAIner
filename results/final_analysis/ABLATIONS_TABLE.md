@@ -56,13 +56,13 @@ Laya predictions come from `study_laya_sft_big/test.csv` and `laya_ablations/*.c
 | Variant | Exact | Within-one | QWK | Undertriage | Overtriage |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `full` | 43.90 | 95.33 | 0.2038 | 25.58 | 30.52 |
-| `no_cc` | pending | pending | pending | pending | pending |
+| `no_cc` | 34.83 (-9.07) | 82.58 (-12.75) | -0.0675 (-0.2713) | 36.17 (+10.58) | 29.00 (-1.52) |
 
 ## Qwen3.6
 
 | Variant | Exact | Within-one | QWK | Undertriage | Overtriage |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `full` | 41.43 | 85.15 | 0.2537 | 29.82 | 28.75 |
-| `no_cc` | pending | pending | pending | pending | pending |
+| `no_cc` | 19.22 (-22.22) | 54.90 (-30.25) | -0.0001 (-0.2539) | 51.45 (+21.63) | 29.33 (+0.58) |
 
 `no_cc` omits chief complaint. Each `drop_*` variant omits the named field. Laya comparisons use a single seed. Additional seeds and subject-disjoint sensitivity are separate from these ablations.

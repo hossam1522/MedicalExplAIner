@@ -1,0 +1,187 @@
+{
+  "cal_n": 14000,
+  "test_n": 6000,
+  "laya_folds": 5,
+  "laya_fold_train_n": 11200,
+  "laya_fold_holdout_n": 2800,
+  "laya_test": "mean of fold probabilities, then row normalization",
+  "hybrid_folds": 5,
+  "seed": 20261223,
+  "nominal": 0.9,
+  "hybrid": {
+    "histgb +all LLM": {
+      "label": "histgb +all LLM",
+      "point": {
+        "n": 6000,
+        "exact": 0.6955,
+        "within_one": 0.9915,
+        "qwk": 0.5912151132474859,
+        "undertriage": 0.15716666666666668,
+        "overtriage": 0.14733333333333334
+      },
+      "conformal": {
+        "threshold": 0.5503803815539203,
+        "coverage": 0.9051666666666667,
+        "mean_width": 2.082333333333333,
+        "ece": 0.013188727809750065
+      },
+      "deferral": {
+        "urg0_w1": {
+          "retained": 2343,
+          "retention": 0.3905,
+          "undertriage_retained": 0.10243277848911651
+        },
+        "urg2_w1": {
+          "retained": 1781,
+          "retention": 0.29683333333333334,
+          "undertriage_retained": 0.12408759124087591
+        }
+      }
+    },
+    "logreg +all LLM": {
+      "label": "logreg +all LLM",
+      "point": {
+        "n": 6000,
+        "exact": 0.6825,
+        "within_one": 0.9911666666666666,
+        "qwk": 0.5474787396493617,
+        "undertriage": 0.175,
+        "overtriage": 0.1425
+      },
+      "conformal": {
+        "threshold": 0.5126806528813032,
+        "coverage": 0.9061666666666667,
+        "mean_width": 2.058,
+        "ece": 0.01217994065314507
+      },
+      "deferral": {
+        "urg0_w1": {
+          "retained": 2262,
+          "retention": 0.377,
+          "undertriage_retained": 0.10521662245800177
+        },
+        "urg2_w1": {
+          "retained": 1832,
+          "retention": 0.30533333333333335,
+          "undertriage_retained": 0.11626637554585152
+        }
+      }
+    },
+    "histgb +Laya": {
+      "label": "histgb +Laya",
+      "point": {
+        "n": 6000,
+        "exact": 0.7078333333333333,
+        "within_one": 0.9903333333333333,
+        "qwk": 0.6059771514458614,
+        "undertriage": 0.1475,
+        "overtriage": 0.14466666666666667
+      },
+      "conformal": {
+        "threshold": 0.5368548360536122,
+        "coverage": 0.9131666666666667,
+        "mean_width": 2.0265,
+        "ece": 0.019626933492571764
+      },
+      "deferral": {
+        "urg0_w1": {
+          "retained": 2271,
+          "retention": 0.3785,
+          "undertriage_retained": 0.09114927344782034
+        },
+        "urg2_w1": {
+          "retained": 1706,
+          "retention": 0.2843333333333333,
+          "undertriage_retained": 0.10961313012895663
+        }
+      }
+    },
+    "logreg +Laya": {
+      "label": "logreg +Laya",
+      "point": {
+        "n": 6000,
+        "exact": 0.696,
+        "within_one": 0.9906666666666667,
+        "qwk": 0.5712641058306145,
+        "undertriage": 0.15466666666666667,
+        "overtriage": 0.14933333333333335
+      },
+      "conformal": {
+        "threshold": 0.5449688495532651,
+        "coverage": 0.9158333333333334,
+        "mean_width": 2.105166666666667,
+        "ece": 0.02852109096665854
+      },
+      "deferral": {
+        "urg0_w1": {
+          "retained": 2169,
+          "retention": 0.3615,
+          "undertriage_retained": 0.10050714615029968
+        },
+        "urg2_w1": {
+          "retained": 1797,
+          "retention": 0.2995,
+          "undertriage_retained": 0.11296605453533667
+        }
+      }
+    },
+    "histgb +all LLM +Laya": {
+      "label": "histgb +all LLM +Laya",
+      "point": {
+        "n": 6000,
+        "exact": 0.7088333333333333,
+        "within_one": 0.9931666666666666,
+        "qwk": 0.6191668116570799,
+        "undertriage": 0.14633333333333334,
+        "overtriage": 0.14483333333333334
+      },
+      "conformal": {
+        "threshold": 0.5493102636893982,
+        "coverage": 0.9111666666666667,
+        "mean_width": 2.011833333333333,
+        "ece": 0.008590181465064337
+      },
+      "deferral": {
+        "urg0_w1": {
+          "retained": 2455,
+          "retention": 0.4091666666666667,
+          "undertriage_retained": 0.09490835030549898
+        },
+        "urg2_w1": {
+          "retained": 1799,
+          "retention": 0.29983333333333334,
+          "undertriage_retained": 0.11395219566425792
+        }
+      }
+    },
+    "logreg +all LLM +Laya": {
+      "label": "logreg +all LLM +Laya",
+      "point": {
+        "n": 6000,
+        "exact": 0.7026666666666667,
+        "within_one": 0.9926666666666667,
+        "qwk": 0.5974857283551067,
+        "undertriage": 0.14783333333333334,
+        "overtriage": 0.1495
+      },
+      "conformal": {
+        "threshold": 0.5361262242009306,
+        "coverage": 0.9098333333333334,
+        "mean_width": 1.9708333333333334,
+        "ece": 0.008639390306739055
+      },
+      "deferral": {
+        "urg0_w1": {
+          "retained": 2511,
+          "retention": 0.4185,
+          "undertriage_retained": 0.0967741935483871
+        },
+        "urg2_w1": {
+          "retained": 1949,
+          "retention": 0.3248333333333333,
+          "undertriage_retained": 0.11031298101590559
+        }
+      }
+    }
+  }
+}
