@@ -40,3 +40,5 @@
 |---|---:|---:|---:|---:|
 | nvfp4 | 3 | 91.05 % | 3.961 | 0.1860 |
 | gemma | 12 | 89.35 % | 4.183 | 0.0588 |
+
+Extension (additional local models, structured decision model, hybrid stacking and ESI-1 safeguard): [IMPROVEMENT_TABLES.md](IMPROVEMENT_TABLES.md) and [../../IMPROVEMENTS_REPORT.md](../../IMPROVEMENTS_REPORT.md).

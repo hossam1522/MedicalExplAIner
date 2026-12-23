@@ -1,0 +1,33 @@
+{
+ "model_served": "nemotron-decision-8b",
+ "model_official": "nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16",
+ "runtime": "vLLM nightly 0.36.0rc1.dev592 :8016 structured decisions /v1/systemone",
+ "N": 20000,
+ "cal_n": 14000,
+ "test_n": 6000,
+ "fields": [
+  "gender",
+  "arrival_transport",
+  "heartrate",
+  "resprate",
+  "o2sat",
+  "sbp",
+  "dbp",
+  "pain",
+  "chiefcomplaint"
+ ],
+ "concurrency": 16,
+ "question": {
+  "type": "choice",
+  "instructions": "Assign the Emergency Severity Index (ESI) triage level to this patient using the ESI version 4 algorithm.",
+  "criteria": {
+   "1": "ESI 1: requires immediate life-saving intervention",
+   "2": "ESI 2: high-risk situation, emergent, severe pain or distress",
+   "3": "ESI 3: urgent, expected to require two or more resources",
+   "4": "ESI 4: less urgent, expected to require one resource",
+   "5": "ESI 5: non-urgent, expected to require no resources"
+  }
+ },
+ "state": "ds.build_context(record) text (same 9 fields as LLM arms)",
+ "note": "decision model, same ordered cohort as NVFP4/Gemma/Qwen3.6 big; probabilities over ESI 1-5"
+}

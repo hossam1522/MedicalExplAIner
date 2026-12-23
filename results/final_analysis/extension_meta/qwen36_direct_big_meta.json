@@ -1,0 +1,26 @@
+{
+ "model_served": "qwen3.6-35b-a3b-awq",
+ "model_official": "Qwen/Qwen3.6-35B-A3B-AWQ",
+ "runtime": "vLLM 0.24.0 :8015 AWQ INT4",
+ "prefill_suffix": "",
+ "N": 20000,
+ "cal_n": 14000,
+ "test_n": 6000,
+ "cal_max": "2202-04-10 21:24:00",
+ "test_min": "2202-04-11 00:15:00",
+ "fields": [
+  "gender",
+  "arrival_transport",
+  "heartrate",
+  "resprate",
+  "o2sat",
+  "sbp",
+  "dbp",
+  "pain",
+  "chiefcomplaint"
+ ],
+ "limit": 0,
+ "concurrency": 16,
+ "use_subtasks": false,
+ "note": "direct big temporal split, Qwen3.6-35B-A3B-AWQ (TFM best model), same cohort as NVFP4/Gemma big"
+}
