@@ -2,6 +2,14 @@
 
 Predict ESI triage acuity levels (1-5) using Large Language Models on [MIMIC-IV-ED](https://physionet.org/content/mimic-iv-ed/2.2/) emergency department data.
 
+## Paper artifacts
+
+- `MANUSCRIPT_EN.md` — current English manuscript (submission draft)
+- `RESULTS_TEMPORAL_NVFP4.md` — full temporal study report (blocks A–D)
+- `results/final_analysis/` — final tables, JSON aggregates and figures
+- `scripts/analysis/final_analysis.py` — final CPU analysis (baselines, bootstrap, sensitivity, nested)
+- `scripts/studies/` — study runners and serving scripts
+
 ## Overview
 
 MedicalExplAIner feeds patient data from MIMIC-IV-ED (demographics, triage vitals, ED vital signs, and diagnosis codes) to an LLM and asks it to predict the Emergency Severity Index (ESI) triage acuity level on a scale of 1 (most severe) to 5 (least severe). Predictions are compared against the ground-truth `acuity` column from the triage table.
