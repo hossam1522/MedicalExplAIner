@@ -69,6 +69,7 @@ DECISIONS = {
     "nemotron_decision": ("study_nemo_decision_big", "Nemotron 3.5 Decision 8B"),
     "intern_decision": ("study_intern_decision_big", "Intern-Decision-4B"),
     "tdecision": ("study_tdecision_big", "T-Decision-1-9B"),
+    "laya_sft": ("study_laya_sft_big", "Laya-SFT (Snapcall, 12.6k)"),
 }
 
 
@@ -87,7 +88,8 @@ def arm_decision(study_dir, label):
     pred = pt_t.argmax(1) + 1
     cb = conformal_block(pc_t, yc, pt_t, yt)
     res = {
-        "label": label, "study_dir": study_dir, "T_star": T,
+        "label": label, "study_dir": study_dir, "supervised": study_dir == "study_laya_sft_big",
+        "T_star": T,
         "point": point_metrics(pred, yt),
         "point_raw": point_metrics(pt.argmax(1) + 1, yt),
         "conformal": {k: v for k, v in cb.items() if k != "sets"},

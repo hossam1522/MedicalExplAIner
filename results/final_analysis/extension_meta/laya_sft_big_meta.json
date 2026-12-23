@@ -1,0 +1,17 @@
+{
+ "model_served": "laya-sft-triage",
+ "model_official": "convaiinnovations/laya (Snapcall SFT+RLCD full fine-tune)",
+ "runtime": "snapcall 0.1.2, layavenv (torch 2.11, transformers 5.27), GPU 1",
+ "train": {
+  "n": 12600,
+  "epochs": 3.0,
+  "rlcd_epochs": 1.0,
+  "lr": 5e-05,
+  "batch": 16,
+  "max_length": 512,
+  "seed": 20261223
+ },
+ "cal_n": 1400,
+ "test_n": 6000,
+ "note": "Laya encoder warm-start + Snapcall typed head trained on 12,600 cal stays; 1,400 held-out cal stays for T*/conformal; test 6,000 untouched; probabilities at temperature=1.0 saved"
+}

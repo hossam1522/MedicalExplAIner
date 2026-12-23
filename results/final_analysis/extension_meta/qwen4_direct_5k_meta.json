@@ -1,0 +1,25 @@
+{
+ "model_served": "qwen4-35b-a3b-fp8",
+ "model_official": "Qwen/Qwen4-35B-A3B-FP8",
+ "runtime": "vLLM nightly 0.36.0rc1.dev592 :8013 Qwen4 FP8, UVA cpu-offload, no prefill suffix",
+ "prefill_suffix": "",
+ "N": 5000,
+ "cal_n": 3500,
+ "test_n": 1500,
+ "cal_max": "2206-05-01 08:56:00",
+ "test_min": "2206-05-01 15:22:00",
+ "fields": [
+  "gender",
+  "arrival_transport",
+  "heartrate",
+  "resprate",
+  "o2sat",
+  "sbp",
+  "dbp",
+  "pain",
+  "chiefcomplaint"
+ ],
+ "limit": 0,
+ "use_subtasks": false,
+ "note": "Qwen4-35B-A3B-FP8 direct on the temporal 5k window (same cohort definition as study1_qwen4_subtasks2 and scripts/studies/run_study_nvfp4_direct.py); concurrency 8 (CPU-offload bound)"
+}
